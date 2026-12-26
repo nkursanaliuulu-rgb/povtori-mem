@@ -201,9 +201,9 @@ async function compose(frame){ // frame: ImageBitmap/Image/Video
   const y=150,bw=880,bh=880,lx=50,rx=W-50-bw;
   g.save();g.beginPath();g.rect(lx,y,bw,bh);g.clip();const s=Math.max(bw/fw,bh/fh),dw=fw*s,dh=fh*s;
   if($('mir').checked){g.translate(lx*2+bw,0);g.scale(-1,1)}g.drawImage(frame,lx+(bw-dw)/2,y+(bh-dh)/2,dw,dh);g.restore();
-  g.fillStyle='#000';g.fillRect(rx,y,bw,bh);const mw=mi.videoWidth||mi.naturalWidth,mh=mi.videoHeight||mi.naturalHeight;if(mw){const s2=Math.min(bw/mw,bh/mh);
-  g.drawImage(mi,rx+(bw-mw*s2)/2,y+(bh-mh*s2)/2,mw*s2,mh*s2)}
-  g.lineWidth=10;g.strokeStyle='#22e6ff';g.strokeRect(lx,y,bw,bh);g.strokeStyle='#ff2bd6';g.strokeRect(rx,y,bw,bh);
+  const mw=mi.videoWidth||mi.naturalWidth,mh=mi.videoHeight||mi.naturalHeight;let mx=rx,my=y,mdw=bw,mdh=bh;
+  if(mw){const s2=Math.min(bw/mw,bh/mh);mdw=Math.round(mw*s2);mdh=Math.round(mh*s2);mx=rx+(bw-mdw)/2;my=y+(bh-mdh)/2;g.drawImage(mi,mx,my,mdw,mdh)}
+  g.lineWidth=10;g.strokeStyle='#22e6ff';g.strokeRect(lx,y,bw,bh);g.strokeStyle='#ff2bd6';g.strokeRect(mx,my,mdw,mdh);
   g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#ff2bd6';g.shadowBlur=30;g.font="900 84px Unbounded, sans-serif";g.fillText('ПОВТОРИ МЕМ',W/2,112);
   g.shadowBlur=0;g.font="800 30px Rubik, sans-serif";g.fillStyle='#ffe14d';g.fillText(m.name,rx+bw/2,y+bh+44);
   return new Promise(r=>c.toBlob(r,'image/jpeg',.92));

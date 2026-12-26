@@ -16,20 +16,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0420;color:#fff;fon
 .cnt{position:absolute;right:60px;top:52px;font:800 40px 'Rubik';color:#ffe14d;text-shadow:0 0 14px rgba(255,225,77,.6)}
 .pane{position:absolute;top:190px;width:880px;height:830px;border-radius:40px;overflow:hidden;background:#12052a}
 #camP{left:60px;border:6px solid #22e6ff;box-shadow:0 0 50px rgba(34,230,255,.5)}
-#memP{right:60px;border:6px solid #ff2bd6;box-shadow:0 0 50px rgba(255,43,214,.5)}
+#memP{right:60px;transition:width .35s,height .35s,top .35s,right .35s;border:6px solid #ff2bd6;box-shadow:0 0 50px rgba(255,43,214,.5)}
 #v{width:100%;height:100%;object-fit:cover;display:block}
 #v.mirror{transform:scaleX(-1)}
-#meme{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+#meme{width:100%;height:100%;object-fit:contain;display:block}
 .lbl{position:absolute;left:0;right:0;bottom:0;padding:16px;text-align:center;font:800 34px 'Rubik';background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
 .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:700 40px/1.3 'Rubik';color:#a99bd0;padding:40px}
-.vs{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);font:900 70px 'Unbounded';color:#ffe14d;text-shadow:0 0 20px #ffb31a}
+.vs{z-index:5;position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);font:900 70px 'Unbounded';color:#ffe14d;text-shadow:0 0 20px #ffb31a}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
 .q{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#3a0d6b,#12052a);transition:opacity .5s}
 .q b{font:900 420px/1 'Unbounded';color:#ffe14d;text-shadow:0 0 40px #ffb31a,0 0 90px #ff2bd6;animation:pulse 1.6s ease-in-out infinite}
 .q i{font:800 42px 'Rubik';font-style:normal;color:#e3d4ff;margin-top:10px}
 @keyframes pulse{50%{transform:scale(1.08) rotate(-4deg)}}
 #meme{transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
-#memeV{width:100%;height:100%;object-fit:contain;display:none;background:#000;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+#memeV{width:100%;height:100%;object-fit:contain;display:none;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
 #memP.isv #meme{display:none}#memP.isv #memeV{display:block}
 #memP.hid #memeV{transform:scale(.6) rotate(-8deg);opacity:0}
 #memP.hid #meme{transform:scale(.6) rotate(-8deg);opacity:0}
@@ -77,6 +77,14 @@ bc.onmessage=({data:m})=>{
   if(m.t==='flash')flash();
 };
 function flash(){{$('flash').style.transition='none';$('flash').style.opacity=.9;requestAnimationFrame(()=>{$('flash').style.transition='opacity .5s';$('flash').style.opacity=0})}}
+
+// Рамка мема = пропорции самого мема (без полос, без обрезки), по центру правой половины
+const MB={x:980,y:190,w:880,h:830};
+function sizeMem(w,h){const P=$('memP');if(!w||!h){P.style.width=MB.w+'px';P.style.height=MB.h+'px';P.style.top=MB.y+'px';P.style.right='60px';return}
+  const s=Math.min(MB.w/w,MB.h/h),W=Math.round(w*s),H=Math.round(h*s);P.style.width=W+'px';P.style.height=H+'px';P.style.top=(MB.y+(MB.h-H)/2)+'px';P.style.right=(60+(MB.w-W)/2)+'px';}
+$('meme').addEventListener('load',()=>{if(!$('memP').classList.contains('isv')&&!$('memP').classList.contains('hid'))sizeMem($('meme').naturalWidth,$('meme').naturalHeight)});
+$('memeV').addEventListener('loadedmetadata',()=>{if($('memP').classList.contains('isv'))sizeMem($('memeV').videoWidth,$('memeV').videoHeight)});
+new MutationObserver(()=>{const P=$('memP');if(P.classList.contains('hid'))return sizeMem();if(P.classList.contains('isv'))sizeMem($('memeV').videoWidth,$('memeV').videoHeight);else sizeMem($('meme').naturalWidth,$('meme').naturalHeight)}).observe($('memP'),{attributes:true,attributeFilter:['class']});
 bc.postMessage({t:'hall-ready'});
 // Видео берём прямо у пульта (окно открыто им, тот же сайт)
 setInterval(()=>{
