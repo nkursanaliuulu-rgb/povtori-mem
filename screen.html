@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Повтори мем · пульт ведущего</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#0b0420;color:#fff;font-family:'Rubik',sans-serif;padding:16px 20px}
+h1{margin:0 0 12px;font:900 26px 'Unbounded';text-shadow:0 0 10px #ff2bd6}
+h1 span{color:#22e6ff;text-shadow:0 0 10px #22e6ff}
+h1 small{font:600 15px 'Rubik';color:#a99bd0;text-shadow:none;margin-left:10px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.card{background:#170735;border:2px solid #3a1d6b;border-radius:18px;padding:14px}
+.card h2{margin:0 0 10px;font:800 16px 'Rubik';color:#ffe14d;text-transform:uppercase;letter-spacing:.5px}
+#qr{background:#fff;border-radius:12px;padding:8px;width:100%;display:block}
+.url{font-size:12px;color:#a99bd0;word-break:break-all;margin-top:6px}
+.st{margin-top:10px;font-weight:800;font-size:17px;padding:9px 12px;border-radius:12px;background:#2a0f4f;text-align:center}
+.st.ok{background:#1f3a0a;color:#b6ff3b;box-shadow:0 0 14px rgba(182,255,59,.35)}
+.btn{border:0;border-radius:12px;padding:11px 14px;font:800 16px 'Rubik';cursor:pointer;background:#2a0f4f;color:#fff;border:2px solid #4a2a85}
+.btn:hover{border-color:#22e6ff}
+.btn.big{background:linear-gradient(180deg,#ffe14d,#ffb31a);color:#1a0430;border:0}
+.btn.pink{background:#ff2bd6;color:#fff;border:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.prev{position:relative;aspect-ratio:16/9;width:100%;border-radius:14px;overflow:hidden;background:#000;border:2px solid #22e6ff}
+.prev iframe{display:none}
+#pv{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:2%;padding:6% 3% 3%;background:radial-gradient(110% 80% at 50% 0%,#3a0d6b,#0b0420)}
+#pv .t{position:absolute;top:1.5%;left:0;right:0;text-align:center;font:900 clamp(14px,2.4vw,34px) 'Unbounded';text-shadow:0 0 10px #ff2bd6}
+#pv .t span{color:#22e6ff}
+#pv video,#pv img{width:100%;height:100%;border-radius:10px;background:#12052a}
+#pv video{object-fit:cover;border:3px solid #22e6ff}
+#pv video.mirror{transform:scaleX(-1)}
+#pv img{object-fit:contain;background:#000;border:3px solid #ff2bd6}
+.memes{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.memes img{height:70px;border-radius:8px;border:3px solid transparent;cursor:pointer;flex:none}
+.memes img.on{border-color:#ff2bd6}
+.snaps{display:flex;gap:8px;overflow-x:auto}
+.snaps a img{height:64px;border-radius:6px;border:2px solid #3a1d6b}
+.tip{font-size:13px;color:#a99bd0;line-height:1.4;margin:8px 0 0}
+label{font-size:15px;display:flex;gap:6px;align-items:center;cursor:pointer}
+select{background:#2a0f4f;color:#fff;border:2px solid #4a2a85;border-radius:10px;padding:8px;font:600 14px 'Rubik';max-width:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<h1>Повтори <span>мем</span> <small>пульт ведущего · зрители его не видят</small></h1>
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>📱 Камера-телефон</h2>
+      <canvas id="qr"></canvas>
+      <div class="url" id="url"></div>
+      <div class="st" id="st">Телефон не подключён</div>
+      <p class="tip">Отсканируйте QR айфоном → «Включить камеру» → поставьте телефон напротив гостя.</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Запасной вариант</h2>
+      <div class="row"><select id="cams"><option value="">Камера ноутбука…</option></select></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="bLocal">Взять камеру ноутбука</button></div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Так видит зал</h2>
+        <button class="btn big" id="bHall">🖥 Открыть экран зала на втором мониторе</button>
+      </div>
+      <p class="tip" id="hallTip">Если окно открылось на ноутбуке: перетащите его на проектор (Windows: Win+Shift+→, Mac: перетащить мышкой) и нажмите в нём — развернётся на весь экран (или F11).</p>
+      <div class="prev" style="margin-top:10px"><div id="pv"><div class="t">ПОВТОРИ <span>МЕМ</span></div><video id="v" class="mirror" playsinline muted autoplay></video><img id="meme" alt=""></div></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="bPrev">← Назад</button>
+        <button class="btn" id="bNext">Вперёд →</button>
+        <button class="btn pink" id="bSnap">📸 Снимок (пробел)</button>
+        <label><input type="checkbox" id="mir" checked> Зеркало</label>
+        <span id="cnt" style="margin-left:auto;font-weight:800;color:#ffe14d"></span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Мемы</h2>
+      <div class="memes" id="memes"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Снимки <small style="color:#a99bd0;text-transform:none;font-weight:600">(нажмите, чтобы скачать)</small></h2>
+      <div class="snaps" id="snaps"><span class="tip" style="margin:0">Пока нет снимков</span></div>
+    </div>
+  </div>
+</div>
+
+<script src="qrcode.min.js"></script>
+<script src="supabase.js"></script>
+<script>
+const SB_URL='https://pxkqsapnjphofiktrzes.supabase.co';
+const SB_KEY='sb_publishable_SZ4yZkWnImwGW6wJpXi2Ow_cGaVbdNL';
+const EVENT=(()=>{const e=(new URLSearchParams(location.search).get('e')||'').toLowerCase().trim();return /^[a-z0-9-]{1,40}$/.test(e)?e:'party1'})();
+const $=id=>document.getElementById(id);
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
+const MEMES=['01-harold','02-disaster-girl','03-pikachu','04-roll-safe','05-success-kid'].map(n=>'img/memes/'+n+'.jpg');
+let idx=0, stream=null, pc=null, phone=null, sess=null, hall=null;
+window.__memeStream=()=>stream;   // экран зала берёт видео отсюда
+const bc=new BroadcastChannel('meme-'+EVENT);
+
+// ---------- мемы ----------
+function abs(p){return new URL(p,location.href).href}
+function render(){
+  $('meme').src=MEMES[idx];$('cnt').textContent=`Мем ${idx+1} из ${MEMES.length}`;
+  [...$('memes').children].forEach((im,i)=>im.classList.toggle('on',i===idx));
+  bc.postMessage({t:'state',src:abs(MEMES[idx]),i:idx,n:MEMES.length,mirror:$('mir').checked});
+}
+MEMES.forEach((m,i)=>{const im=new Image();im.src=m;im.onclick=()=>{idx=i;render()};$('memes').appendChild(im)});
+const go=d=>{idx=(idx+d+MEMES.length)%MEMES.length;render()};
+$('bPrev').onclick=()=>go(-1);$('bNext').onclick=()=>go(1);
+$('mir').onchange=()=>{$('v').classList.toggle('mirror',$('mir').checked);render()};
+bc.onmessage=({data:m})=>{if(m&&m.t==='hall-ready')render()};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight'){go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}else if(e.code==='Space'){snap();e.preventDefault()}});
+
+// ---------- снимок: камера | мем ----------
+let nSnap=0;
+function snap(){
+  const v=$('v'),m=$('meme');const W=1600,H=900,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#0b0420';g.fillRect(0,0,W,H);
+  const box=(x,y,w,h,col)=>{g.strokeStyle=col;g.lineWidth=8;g.strokeRect(x,y,w,h)};
+  const cx=40,cy=120,cw=740,ch=740;
+  if(v.videoWidth){const s=Math.max(cw/v.videoWidth,ch/v.videoHeight),dw=v.videoWidth*s,dh=v.videoHeight*s;
+    g.save();g.beginPath();g.rect(cx,cy,cw,ch);g.clip();
+    if($('mir').checked){g.translate(cx*2+cw,0);g.scale(-1,1)}
+    g.drawImage(v,cx+(cw-dw)/2,cy+(ch-dh)/2,dw,dh);g.restore();}
+  box(cx,cy,cw,ch,'#22e6ff');
+  const mx=820;g.fillStyle='#000';g.fillRect(mx,cy,cw,ch);
+  if(m.naturalWidth){const s=Math.min(cw/m.naturalWidth,ch/m.naturalHeight),dw=m.naturalWidth*s,dh=m.naturalHeight*s;g.drawImage(m,mx+(cw-dw)/2,cy+(ch-dh)/2,dw,dh)}
+  box(mx,cy,cw,ch,'#ff2bd6');
+  g.fillStyle='#fff';g.font="900 64px Unbounded, sans-serif";g.textAlign='center';g.shadowColor='#ff2bd6';g.shadowBlur=24;g.fillText('ПОВТОРИ МЕМ',W/2,85);
+  const url=c.toDataURL('image/jpeg',.9);nSnap++;
+  if(nSnap===1)$('snaps').innerHTML='';
+  const a=document.createElement('a');a.href=url;a.download=`povtori-mem-${nSnap}.jpg`;a.innerHTML=`<img src="${url}">`;$('snaps').prepend(a);
+  bc.postMessage({t:'flash'});window.__lastSnap=url;
+}
+$('bSnap').onclick=snap;
+
+// ---------- экран зала ----------
+$('bHall').onclick=async()=>{
+  let feat='popup,width=1280,height=720,left=80,top=80',moved=false;
+  try{if('getScreenDetails' in window){const d=await getScreenDetails();const o=d.screens.find(s=>s!==d.currentScreen);
+    if(o){feat=`popup,left=${o.availLeft},top=${o.availTop},width=${o.availWidth},height=${o.availHeight}`;moved=true}}}catch(e){}
+  hall=window.open('hall.html?e='+EVENT,'meme-hall-'+EVENT,feat);
+  $('hallTip').textContent=moved?'Экран зала открыт на втором мониторе. Нажмите в нём один раз — развернётся на весь экран.':
+    'Окно открыто. Перетащите его на проектор (Windows: Win+Shift+→, Mac: мышкой) и нажмите в нём — развернётся на весь экран (или F11).';
+  setTimeout(render,800);
+};
+
+// ---------- QR ----------
+const phoneUrl=new URL('phone.html?e='+EVENT,location.href).href;
+$('url').textContent=phoneUrl;
+QRCode.toCanvas($('qr'),phoneUrl,{width:268,margin:1});
+
+// ---------- приём видео с телефона (WebRTC, сигналы через Supabase Realtime) ----------
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const ch=sb.channel('meme:'+EVENT,{config:{broadcast:{self:false}}});
+const send=p=>ch.send({type:'broadcast',event:'sig',payload:Object.assign({from:'screen'},p)});
+function status(t,ok){$('st').textContent=t;$('st').classList.toggle('ok',!!ok)}
+function setStream(s){stream=s;$('v').srcObject=s;if(s)$('v').play().catch(()=>{})}
+async function onOffer(m){
+  if(pc){try{pc.close()}catch(e){}}
+  phone=m.id;sess=m.sess;const my=sess;
+  pc=new RTCPeerConnection(ICE);
+  pc.ontrack=e=>{if(my===sess)setStream(e.streams[0]||new MediaStream([e.track]))};
+  pc.onicecandidate=e=>{if(e.candidate&&my===sess)send({t:'ice',to:phone,sess:my,cand:e.candidate.toJSON()})};
+  pc.onconnectionstatechange=()=>{if(my!==sess)return;const s=pc.connectionState;
+    if(s==='connected')status('✅ Телефон подключён',true);
+    else if(s==='connecting'||s==='new')status('Соединяюсь с телефоном…');
+    else status('Телефон отключился, жду переподключения…');};
+  await pc.setRemoteDescription(m.sdp);
+  const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+  send({t:'answer',to:phone,sess:my,sdp:pc.localDescription.toJSON()});
+  for(const c of (pending[my]||[]))try{await pc.addIceCandidate(c)}catch(e){}
+  delete pending[my];
+}
+const pending={};
+ch.on('broadcast',{event:'sig'},async({payload:m})=>{
+  if(!m||m.from!=='phone')return;
+  if(m.t==='hello')send({t:'screen-ready'});
+  else if(m.t==='offer')onOffer(m).catch(e=>console.warn(e));
+  else if(m.t==='ice'&&m.cand){if(pc&&m.sess===sess&&pc.remoteDescription){try{await pc.addIceCandidate(m.cand)}catch(e){}}else (pending[m.sess]=pending[m.sess]||[]).push(m.cand)}
+}).subscribe(s=>{if(s==='SUBSCRIBED')send({t:'screen-ready'});else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('Нет связи с сервером, переподключаюсь…')});
+setInterval(()=>{if(!pc||pc.connectionState!=='connected')send({t:'screen-ready'})},5000);
+
+// ---------- запасной вариант: камера ноутбука ----------
+async function listCams(){try{const d=await navigator.mediaDevices.enumerateDevices();const sel=$('cams');sel.length=1;
+  d.filter(x=>x.kind==='videoinput').forEach((x,i)=>{const o=document.createElement('option');o.value=x.deviceId;o.textContent=x.label||('Камера '+(i+1));sel.appendChild(o)})}catch(e){}}
+$('bLocal').onclick=async()=>{try{const id=$('cams').value;
+  const s=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:{width:{ideal:1280}},audio:false});
+  if(pc){try{pc.close()}catch(e){}pc=null}setStream(s);status('Камера ноутбука',true);listCams()}catch(e){status('Камера ноутбука недоступна')}};
+listCams();
+render();
+window.__pult=()=>({connected:!!(pc&&pc.connectionState==='connected'),w:$('v').videoWidth,h:$('v').videoHeight,snaps:nSnap,idx});
+</script>
+</body>
+</html>

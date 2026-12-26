@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0420">
+<title>Повтори мем · камера</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Rubik',system-ui,sans-serif;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#3a0d6b 0%,#170735 55%,#0b0420 100%);min-height:100dvh}
+main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;text-align:center}
+h1{margin:0;font:900 34px/1.05 'Unbounded',sans-serif;text-shadow:0 0 12px #ff2bd6,0 0 32px #ff2bd6}
+h1 span{color:#22e6ff;text-shadow:0 0 12px #22e6ff,0 0 30px #22e6ff}
+.lead{margin:0;font-size:18px;line-height:1.35;color:#e3d4ff}
+.vid{position:relative;width:100%;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:#12052a;border:3px solid #ff2bd6;box-shadow:0 0 30px rgba(255,43,214,.45);display:none}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.vid.mirror video{transform:scaleX(-1)}
+.btn{display:block;width:100%;border:0;border-radius:22px;padding:20px 16px;font:800 22px/1.15 'Rubik',sans-serif;color:#1a0430;cursor:pointer;background:linear-gradient(180deg,#ffe14d,#ffb31a);box-shadow:0 7px 0 #b06d00,0 0 30px rgba(255,200,60,.45)}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 #b06d00}
+.btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.3);box-shadow:none;font-size:19px;padding:15px}
+.btn[disabled]{opacity:.6;pointer-events:none}
+.st{font-size:19px;font-weight:700;padding:10px 16px;border-radius:99px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2)}
+.st.ok{border-color:#b6ff3b;color:#b6ff3b;box-shadow:0 0 16px rgba(182,255,59,.35)}
+.small{font-size:15px;color:#a99bd0;margin:0;line-height:1.4}
+.err{color:#ffb3d9;font-size:17px;line-height:1.4;margin:0;min-height:1em}
+.row{display:flex;gap:12px;width:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Повтори <span>мем</span></h1>
+  <p class="lead" id="lead">Этот телефон станет камерой для большого экрана. Поставьте его напротив гостя.</p>
+  <div class="vid mirror" id="vbox"><video id="v" playsinline muted autoplay></video></div>
+  <div class="st" id="st">Экран: подключаюсь…</div>
+  <p class="err" id="err"></p>
+  <button class="btn" id="go">📷 Включить камеру</button>
+  <div class="row hidden" id="ctl">
+    <button class="btn ghost" id="flip">🔄 Другая камера</button>
+    <button class="btn ghost" id="mir">↔ Зеркало</button>
+  </div>
+  <p class="small">Откройте в Safari или Chrome. Не блокируйте экран телефона, пока идёт конкурс.</p>
+</main>
+
+<script src="supabase.js"></script>
+<script>
+const SB_URL='https://pxkqsapnjphofiktrzes.supabase.co';
+const SB_KEY='sb_publishable_SZ4yZkWnImwGW6wJpXi2Ow_cGaVbdNL';
+const EVENT=(()=>{const e=(new URLSearchParams(location.search).get('e')||'').toLowerCase().trim();return /^[a-z0-9-]{1,40}$/.test(e)?e:'party1'})();
+const $=id=>document.getElementById(id);
+// STUN: адрес снаружи. TURN без регистрации надёжного нет, поэтому через разные сети (мобильный интернет ↔ Wi-Fi за строгим роутером) может не соединиться.
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
+const me=Math.random().toString(36).slice(2,10);
+let stream=null, facing='user', pc=null, sess=null, screenSeen=false, connected=false, wake=null;
+
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const ch=sb.channel('meme:'+EVENT,{config:{broadcast:{self:false}}});
+const send=p=>ch.send({type:'broadcast',event:'sig',payload:Object.assign({from:'phone',id:me},p)});
+function status(t,ok){$('st').textContent=t;$('st').classList.toggle('ok',!!ok)}
+
+ch.on('broadcast',{event:'sig'},async({payload:m})=>{
+  if(!m||m.from!=='screen')return;
+  if(m.t==='screen-ready'){screenSeen=true;if(stream)negotiate();else status('Экран найден. Включите камеру')}
+  else if(m.t==='answer'&&m.to===me&&m.sess===sess&&pc){try{await pc.setRemoteDescription(m.sdp)}catch(e){console.warn(e)}}
+  else if(m.t==='ice'&&m.to===me&&m.sess===sess&&pc&&m.cand){try{await pc.addIceCandidate(m.cand)}catch(e){}}
+  else if(m.t==='busy'&&m.to===me){status('Экран уже показывает другой телефон');}
+}).subscribe(st=>{if(st==='SUBSCRIBED'){send({t:'hello'});if(!stream)status('Ищу экран…')}
+  else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('Нет связи с сервером, пробую ещё раз…')});
+
+async function negotiate(){
+  if(!stream)return;
+  if(pc){try{pc.close()}catch(e){}}
+  sess=Math.random().toString(36).slice(2,10);const my=sess;
+  pc=new RTCPeerConnection(ICE);
+  for(const tr of stream.getTracks())pc.addTrack(tr,stream);
+  pc.onicecandidate=e=>{if(e.candidate&&my===sess)send({t:'ice',sess:my,cand:e.candidate.toJSON()})};
+  pc.onconnectionstatechange=()=>{
+    if(my!==sess)return;const s=pc.connectionState;
+    if(s==='connected'){connected=true;status('✅ Вы на большом экране',true)}
+    else if(s==='failed'||s==='disconnected'){connected=false;status('Связь прервалась, переподключаюсь…');clearTimeout(pc._rt);pc._rt=setTimeout(()=>{if(my===sess&&pc.connectionState!=='connected')negotiate()},2500)}
+    else if(s==='connecting')status('Соединяюсь с экраном…');
+  };
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  send({t:'offer',sess:my,sdp:pc.localDescription.toJSON()});
+  status('Соединяюсь с экраном…');
+  // если ответа нет — повторим
+  setTimeout(()=>{if(my===sess&&pc&&pc.connectionState!=='connected'){send({t:'hello'});negotiate()}},12000);
+}
+
+async function camOn(){
+  $('err').textContent='';
+  try{
+    const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    stream=ns;$('v').srcObject=stream;$('vbox').style.display='block';$('vbox').classList.toggle('mirror',facing==='user');
+    $('go').classList.add('hidden');$('ctl').classList.remove('hidden');$('lead').textContent='Камера включена. Наведите её на гостя.';
+    try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}
+    // уже соединены — просто меняем видео без переподключения
+    const snd=pc&&pc.getSenders().find(s=>s.track&&s.track.kind==='video');
+    if(snd&&connected){await snd.replaceTrack(stream.getVideoTracks()[0])}else{send({t:'hello'});negotiate()}
+  }catch(e){
+    $('err').textContent=e&&e.name==='NotAllowedError'?'Камера запрещена. Нажмите «аА» или 🔒 в адресной строке → «Камера» → «Разрешить».':'Не удалось включить камеру. Откройте ссылку в Safari или Chrome.';
+  }
+}
+$('go').onclick=camOn;
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';camOn()};
+$('mir').onclick=()=>$('vbox').classList.toggle('mirror');
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){
+  try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}
+  if(stream&&!stream.getVideoTracks().some(t=>t.readyState==='live'))camOn();
+  else if(stream&&!connected){send({t:'hello'});negotiate()}}});
+</script>
+</body>
+</html>

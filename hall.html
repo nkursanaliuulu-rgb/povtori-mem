@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Повтори мем · экран зала</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0420;color:#fff;font-family:'Rubik',sans-serif;cursor:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(110% 80% at 50% 0%,#3a0d6b 0%,#170735 55%,#0b0420 100%)}
+.top{position:absolute;left:0;right:0;top:34px;text-align:center;font:900 92px/1 'Unbounded',sans-serif;letter-spacing:2px;text-shadow:0 0 18px #ff2bd6,0 0 50px #ff2bd6}
+.top span{color:#22e6ff;text-shadow:0 0 18px #22e6ff,0 0 50px #22e6ff}
+.cnt{position:absolute;right:60px;top:52px;font:800 40px 'Rubik';color:#ffe14d;text-shadow:0 0 14px rgba(255,225,77,.6)}
+.pane{position:absolute;top:190px;width:880px;height:830px;border-radius:40px;overflow:hidden;background:#12052a}
+#camP{left:60px;border:6px solid #22e6ff;box-shadow:0 0 50px rgba(34,230,255,.5)}
+#memP{right:60px;border:6px solid #ff2bd6;box-shadow:0 0 50px rgba(255,43,214,.5)}
+#v{width:100%;height:100%;object-fit:cover;display:block}
+#v.mirror{transform:scaleX(-1)}
+#meme{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.lbl{position:absolute;left:0;right:0;bottom:0;padding:16px;text-align:center;font:800 34px 'Rubik';background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
+.wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:700 40px/1.3 'Rubik';color:#a99bd0;padding:40px}
+.vs{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);font:900 70px 'Unbounded';color:#ffe14d;text-shadow:0 0 20px #ffb31a}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+#fs{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(11,4,32,.85);font:800 34px 'Rubik';cursor:pointer;text-align:center;padding:30px;z-index:9}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top">ПОВТОРИ <span>МЕМ</span></div>
+  <div class="cnt" id="cnt"></div>
+  <div class="pane" id="camP"><video id="v" class="mirror" playsinline muted autoplay></video><div class="wait" id="vw">Камера подключается…</div><div class="lbl">ГОСТЬ</div></div>
+  <div class="vs">VS</div>
+  <div class="pane" id="memP"><img id="meme" alt=""><div class="lbl">МЕМ</div></div>
+  <div id="flash"></div>
+</div>
+<div id="fs">🖥 Нажмите сюда — экран зала развернётся на весь экран</div>
+<script>
+const EVENT=(()=>{const e=(new URLSearchParams(location.search).get('e')||'').toLowerCase().trim();return /^[a-z0-9-]{1,40}$/.test(e)?e:'party1'})();
+const $=id=>document.getElementById(id);
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`scale(${s}) translate(-50%,-50%)`;}
+addEventListener('resize',fit);fit();
+$('fs').onclick=()=>{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});$('fs').remove()};
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement&&$('fs'))$('fs').remove()});
+// Состояние от пульта (тот же браузер)
+const bc=new BroadcastChannel('meme-'+EVENT);
+bc.onmessage=({data:m})=>{
+  if(!m)return;
+  if(m.t==='state'){if(m.src&&$('meme').getAttribute('src')!==m.src)$('meme').src=m.src;$('cnt').textContent=m.n?`${m.i+1} / ${m.n}`:'';$('v').classList.toggle('mirror',!!m.mirror)}
+  if(m.t==='flash'){$('flash').style.transition='none';$('flash').style.opacity=.9;requestAnimationFrame(()=>{$('flash').style.transition='opacity .5s';$('flash').style.opacity=0})}
+};
+bc.postMessage({t:'hall-ready'});
+// Видео берём прямо у пульта (окно открыто им, тот же сайт)
+setInterval(()=>{
+  let s=null;try{s=window.opener&&!window.opener.closed&&window.opener.__memeStream?window.opener.__memeStream():null}catch(e){}
+  if(s!==$('v').srcObject){$('v').srcObject=s;if(s)$('v').play().catch(()=>{})}
+  $('vw').style.display=s?'none':'flex';
+  if(!s)$('vw').textContent=window.opener?'Камера подключается…':'Откройте экран зала кнопкой на пульте ведущего';
+},700);
+window.__hall=()=>({hasVideo:!!$('v').srcObject,w:$('v').videoWidth,h:$('v').videoHeight,meme:$('meme').getAttribute('src'),cnt:$('cnt').textContent});
+</script>
+</body>
+</html>
