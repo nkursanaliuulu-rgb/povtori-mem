@@ -109,7 +109,7 @@ label{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer}
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">Мемы <span id="mcount"></span></h2>
-        <div class="row"><label style="font-size:13px"><input type="checkbox" id="snd"> 🔊 звук видео</label><label class="btn" style="padding:6px 10px">➕ Добавить мемы<input type="file" id="addF" accept="image/*,video/mp4,video/webm,video/quicktime,.mov,.gif" multiple hidden></label></div></div>
+        <div class="row"><button class="btn" id="bMus" style="padding:6px 10px" title="Фоновая музыка в зале">🎵 Музыка ▶</button><input type="range" id="mVol" min="0" max="100" value="60" style="width:70px" title="Громкость музыки"><button class="btn" id="bEdit" style="padding:6px 10px">✏️ Редактировать</button><label style="font-size:13px"><input type="checkbox" id="snd"> 🔊 звук видео</label><label class="btn" style="padding:6px 10px">➕ Добавить мемы<input type="file" id="addF" accept="image/*,video/mp4,video/webm,video/quicktime,.mov,.gif" multiple hidden></label></div></div>
       <p class="tip" style="margin:4px 0 0">Картинки, GIF и видео (mp4/webm/mov до 100 МБ). Можно перетащить файлы в окно.</p>
       <div class="memes" id="memes" style="margin-top:8px"></div>
     </div>
@@ -142,7 +142,7 @@ const cur=()=>MEMES[sel];
 function abs(p){return new URL(p,location.href).href}
 function push(){
   const m=cur();
-  bc.postMessage({t:'state',shown,result,src:shown?abs(m.src):null,kind:m.kind||'img',sound:$('snd').checked,i:sel,n:MEMES.length,mirror:$('mir').checked});
+  bc.postMessage({t:'state',shown,result,src:shown?abs(m.src):null,kind:m.kind||'img',sound:$('snd').checked,i:sel,n:MEMES.length,mirror:$('mir').checked,tx:ED.tx});
   sendSig({t:'state',shown,label:m.name});
 }
 function render(){
@@ -157,7 +157,7 @@ function drawGrid(){
     d.onclick=()=>pick(i);
     if(m.custom){const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Удалить';x.onclick=async e=>{e.stopPropagation();await idb('memes','readwrite',s=>s.delete(m.id));URL.revokeObjectURL(m.src);MEMES.splice(i,1);if(sel>=MEMES.length)sel=0;drawGrid();render()};d.appendChild(x);
       const mv=document.createElement('div');mv.className='mv';mv.innerHTML='<button title="Левее">‹</button><button title="Правее">›</button>';
-      mv.children[0].onclick=e=>{e.stopPropagation();move(i,-1)};mv.children[1].onclick=e=>{e.stopPropagation();move(i,1)};d.appendChild(mv)}
+      mv.children[0].onclick=e=>{e.stopPropagation();move(i,-1)};mv.children[1].onclick=e=>{e.stopPropagation();move(i,1)}}
     g.appendChild(d)});
 }
 function pick(i){sel=(i+MEMES.length)%MEMES.length;shown=false;result=false;render()}
@@ -166,7 +166,7 @@ function hide(){shown=false;result=false;render()}
 function next(){pick(sel+1)}
 $('bShow').onclick=show;$('bHide').onclick=hide;$('bNext').onclick=next;
 $('mir').onchange=()=>{$('v').classList.toggle('mirror',$('mir').checked);push()};
-bc.onmessage=({data:m})=>{if(m&&m.t==='hall-ready'){push();if(result&&lastBlob)bc.postMessage({t:'result',blob:lastBlob})}};
+bc.onmessage=({data:m})=>{if(m&&m.t==='hall-ready'){push();sendMedia&&sendMedia();if(result&&lastBlob)bc.postMessage({t:'result',blob:lastBlob})}};
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key;
   if(k==='ArrowRight')pick(sel+1);else if(k==='ArrowLeft')pick(sel-1);else if(k==='Enter')show();
   else if(k==='h'||k==='H'||k==='р'||k==='Р'||k==='Escape')hide();else if(k==='n'||k==='N'||k==='т'||k==='Т')next();
@@ -177,7 +177,7 @@ async function addFiles(files){let bad=0;
     const id='c'+Date.now()+Math.random().toString(36).slice(2,6),name=f.name.replace(/\.[^.]+$/,'').slice(0,40),at=Date.now()+Math.random();
     try{await idb('memes','readwrite',st=>st.put({id,name,kind,blob:f,at}))}catch(e){bad++;continue}
     MEMES.push({id,name,kind,at,src:URL.createObjectURL(f),custom:true})}
-  drawGrid();render();if(bad)alert('Не добавлено файлов: '+bad+' (не картинка/видео или больше 100 МБ)')}
+  applyEdit();drawGrid();render();if(bad)alert('Не добавлено файлов: '+bad+' (не картинка/видео или больше 100 МБ)')}
 $('addF').onchange=async e=>{await addFiles([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
@@ -204,7 +204,7 @@ async function compose(frame){ // frame: ImageBitmap/Image/Video
   const mw=mi.videoWidth||mi.naturalWidth,mh=mi.videoHeight||mi.naturalHeight;let mx=rx,my=y,mdw=bw,mdh=bh;
   if(mw){const s2=Math.min(bw/mw,bh/mh);mdw=Math.round(mw*s2);mdh=Math.round(mh*s2);mx=rx+(bw-mdw)/2;my=y+(bh-mdh)/2;g.drawImage(mi,mx,my,mdw,mdh)}
   g.lineWidth=10;g.strokeStyle='#22e6ff';g.strokeRect(lx,y,bw,bh);g.strokeStyle='#ff2bd6';g.strokeRect(mx,my,mdw,mdh);
-  g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#ff2bd6';g.shadowBlur=30;g.font="900 84px Unbounded, sans-serif";g.fillText('ПОВТОРИ МЕМ',W/2,112);
+  g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#ff2bd6';g.shadowBlur=30;g.font="900 84px Unbounded, sans-serif";g.fillText((ED.tx.t1+' '+ED.tx.t2).trim(),W/2,112);
   g.shadowBlur=0;g.font="800 30px Rubik, sans-serif";g.fillStyle='#ffe14d';g.fillText(m.name,rx+bw/2,y+bh+44);
   return new Promise(r=>c.toBlob(r,'image/jpeg',.92));
 }
@@ -302,8 +302,87 @@ $('bLocal').onclick=async()=>{try{const id=$('cams').value;
   const s=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:{width:{ideal:1920}},audio:false});
   if(pc){try{pc.close()}catch(e){}pc=null}setStream(s);status('Камера ноутбука',true);listCams()}catch(e){status('Камера ноутбука недоступна')}};
 listCams();
-loadCustom().then(()=>{drawGrid();render()});
+loadCustom().then(()=>{applyEdit();drawGrid();render()});
 window.__pult=()=>({connected:!!(pc&&pc.connectionState==='connected'),w:$('v').videoWidth,h:$('v').videoHeight,snaps:nSnap,saved,dir:dir&&dir.name,sel,shown,result,memes:MEMES.length,last:window.__last||null});
+</script>
+
+<div id="edM" style="display:none;position:fixed;inset:0;background:rgba(5,2,15,.8);z-index:50;align-items:flex-start;justify-content:center;overflow:auto;padding:30px">
+ <div style="background:#1a0b38;border:2px solid #ff2bd6;border-radius:16px;padding:20px;width:min(760px,95vw);color:#fff;font-family:Rubik,sans-serif">
+  <h2 style="margin:0 0 12px">✏️ Редактирование</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px">
+   <label>Заголовок, слово 1<input id="eT1" class="ein"></label><label>Заголовок, слово 2<input id="eT2" class="ein"></label>
+   <label>Подпись под «?»<input id="eQ" class="ein"></label><label>Надпись над снимком<input id="eR" class="ein"></label>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px;margin-top:10px">
+   <div>🖼 Фон экрана зала<br><label class="btn" style="padding:6px 10px;display:inline-block;margin-top:4px">Выбрать картинку<input type="file" id="eBg" accept="image/*" hidden></label> <button class="btn" id="eBgX" style="padding:6px 10px">Убрать</button><div id="eBgN" style="opacity:.7;margin-top:3px"></div></div>
+   <div>🎵 Фоновая музыка<br><label class="btn" style="padding:6px 10px;display:inline-block;margin-top:4px">➕ Добавить треки<input type="file" id="eMu" accept="audio/*" multiple hidden></label> <button class="btn" id="eMuX" style="padding:6px 10px">Убрать все</button><div style="opacity:.7;margin-top:3px">Играют по очереди, по кругу</div><div id="eMuN" style="opacity:.7;margin-top:3px"></div></div>
+  </div>
+  <h3 style="margin:16px 0 6px">Мемы: название, порядок, скрыть</h3>
+  <div id="eList" style="display:flex;flex-direction:column;gap:6px"></div>
+  <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap">
+   <button class="btn" id="eReset">↺ Сбросить всё</button>
+   <div style="display:flex;gap:8px"><button class="btn" id="eCancel">Отмена</button><button class="btn" id="eSave" style="background:#b6ff3b;color:#111">💾 Сохранить</button></div>
+  </div>
+ </div>
+</div>
+<style>.ein{display:block;width:100%;margin-top:3px;padding:8px;border-radius:8px;border:1px solid #4a2a85;background:#0b0420;color:#fff;font:600 14px Rubik,sans-serif}
+.erow{display:flex;align-items:center;gap:8px;background:#12052a;border-radius:10px;padding:5px}.erow img,.erow video{width:54px;height:40px;object-fit:cover;border-radius:6px}
+.erow input[type=text]{flex:1;padding:6px;border-radius:6px;border:1px solid #4a2a85;background:#0b0420;color:#fff;font:600 13px Rubik}
+.erow button{border:0;border-radius:6px;background:#2d1660;color:#fff;cursor:pointer;padding:5px 8px}.erow.hide{opacity:.4}</style>
+<script>
+// ---------- ✏️ Редактирование: тексты экрана, названия, порядок, скрытие мемов ----------
+const ED_DEF={tx:{t1:'ПОВТОРИ',t2:'МЕМ',q:'Какой мем?',r:'РЕЗУЛЬТАТ'},names:{},order:[],hidden:[]};
+let ED=(()=>{try{const o=JSON.parse(localStorage.getItem('pm-edit')||'null');return o?{...ED_DEF,...o,tx:{...ED_DEF.tx,...(o.tx||{})}}:structuredClone(ED_DEF)}catch(e){return structuredClone(ED_DEF)}})();
+let ALL=null;
+function applyEdit(){
+  if(!ALL)ALL=MEMES.slice();else{const ids=new Set(ALL.map(m=>m.id));MEMES.forEach(m=>{if(!ids.has(m.id))ALL.push(m)});const live=new Set(MEMES.map(m=>m.id).concat(ALL.filter(m=>!m.custom||ED.hidden.includes(m.id)).map(m=>m.id)));ALL=ALL.filter(m=>live.has(m.id))}
+  ALL.forEach(m=>{if(!m.orig)m.orig=m.name;m.name=ED.names[m.id]||m.orig});
+  const pos=id=>{const k=ED.order.indexOf(id);return k<0?1e6+ALL.findIndex(m=>m.id===id):k};
+  ALL.sort((a,b)=>pos(a.id)-pos(b.id));
+  const keep=ALL.filter(m=>!ED.hidden.includes(m.id));MEMES.length=0;MEMES.push(...(keep.length?keep:ALL.slice(0,1)));if(sel>=MEMES.length)sel=0;
+}
+let draft=null;
+function openEdit(){applyEdit();draft={tx:{...ED.tx},list:ALL.map(m=>({m,name:m.name,hid:ED.hidden.includes(m.id)}))};
+  $('eT1').value=draft.tx.t1;$('eT2').value=draft.tx.t2;$('eQ').value=draft.tx.q;$('eR').value=draft.tx.r;drawEList();$('edM').style.display='flex'}
+function drawEList(){const L=$('eList');L.innerHTML='';draft.list.forEach((it,i)=>{const r=document.createElement('div');r.className='erow'+(it.hid?' hide':'');
+  r.innerHTML=(it.m.kind==='video'?`<video src="${it.m.src}#t=0.5" muted preload="metadata"></video>`:`<img src="${it.m.src}">`)+`<b style="width:22px;text-align:center">${i+1}</b>`;
+  const inp=document.createElement('input');inp.type='text';inp.value=it.name;inp.oninput=()=>it.name=inp.value;r.appendChild(inp);
+  const mk=(t,ti,f)=>{const b=document.createElement('button');b.textContent=t;b.title=ti;b.onclick=f;r.appendChild(b)};
+  mk('↑','Выше',()=>{if(i>0){[draft.list[i-1],draft.list[i]]=[draft.list[i],draft.list[i-1]];drawEList()}});
+  mk('↓','Ниже',()=>{if(i<draft.list.length-1){[draft.list[i+1],draft.list[i]]=[draft.list[i],draft.list[i+1]];drawEList()}});
+  mk(it.hid?'👁 Вернуть':'🙈 Скрыть',it.hid?'Показывать в игре':'Убрать из игры (не удаляется)',()=>{it.hid=!it.hid;drawEList()});
+  L.appendChild(r)})}
+$('bEdit').onclick=openEdit;
+$('eCancel').onclick=()=>{$('edM').style.display='none'};
+$('eReset').onclick=()=>{if(confirm('Вернуть стандартные тексты, названия и порядок?')){ED=structuredClone(ED_DEF);localStorage.removeItem('pm-edit');$('edM').style.display='none';applyEdit();drawGrid();render()}};
+$('eSave').onclick=()=>{const v=(id,d)=>($(id).value.trim()||d).slice(0,40);
+  ED.tx={t1:v('eT1','ПОВТОРИ'),t2:v('eT2','МЕМ'),q:v('eQ','Какой мем?'),r:v('eR','РЕЗУЛЬТАТ')};
+  ED.names={};draft.list.forEach(it=>{const n=it.name.trim().slice(0,60);if(n&&n!==it.m.orig)ED.names[it.m.id]=n});
+  ED.order=draft.list.map(it=>it.m.id);ED.hidden=draft.list.filter(it=>it.hid).map(it=>it.m.id);
+  localStorage.setItem('pm-edit',JSON.stringify(ED));const was=cur()&&cur().id;applyEdit();const k=MEMES.findIndex(m=>m.id===was);sel=k<0?0:k;
+  $('edM').style.display='none';drawGrid();render()};
+</script>
+
+<script>
+// ---------- фон и музыка (хранятся в браузере пульта, отправляются на экран зала) ----------
+let BG=null,MU=[],mOn=false;
+async function loadMedia(){try{BG=await idb('kv','readonly',s=>s.get('bg'))||null;MU=await idb('kv','readonly',s=>s.get('music'))||[];if(!Array.isArray(MU))MU=[MU]}catch(e){}showMediaNames();sendMedia()}
+function showMediaNames(){$('eBgN').textContent=BG?('Сейчас: '+(BG.name||'картинка')):'Стандартный фон';drawMuList();const hm=MU.length>0;$('bMus').disabled=!hm;$('bMus').style.opacity=hm?1:.5;$('bMus').title=hm?'Фоновая музыка в зале':'Сначала выберите mp3 в «✏️ Редактировать»'}
+function sendMedia(){bc.postMessage({t:'bg',blob:BG&&BG.blob||null});bc.postMessage({t:'music',list:MU.map(x=>({name:x.name,blob:x.blob}))});sendMus()}
+function sendMus(){bc.postMessage({t:'mplay',on:mOn&&MU.length>0,vol:$('mVol').value/100});$('bMus').textContent=mOn?'🎵 Музыка ⏸':'🎵 Музыка ▶'}
+$('bMus').onclick=()=>{if(!MU.length)return alert('Сначала выберите mp3: «✏️ Редактировать» → «Фоновая музыка»');mOn=!mOn;sendMus()};
+$('mVol').oninput=sendMus;
+$('eBg').onchange=async e=>{const f=e.target.files[0];if(!f)return;BG={name:f.name,blob:f};try{await idb('kv','readwrite',s=>s.put(BG,'bg'))}catch(er){alert('Не удалось сохранить картинку')}showMediaNames();sendMedia();e.target.value=''};
+$('eBgX').onclick=async()=>{BG=null;try{await idb('kv','readwrite',s=>s.delete('bg'))}catch(e){}showMediaNames();sendMedia()};
+$('eMu').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;fs.forEach(f=>MU.push({name:f.name.replace(/\.[^.]+$/,''),blob:f}));try{await idb('kv','readwrite',s=>s.put(MU,'music'))}catch(er){alert('Не удалось сохранить трек')}showMediaNames();sendMedia();e.target.value=''};
+$('eMuX').onclick=async()=>{MU=[];mOn=false;try{await idb('kv','readwrite',s=>s.delete('music'))}catch(e){}showMediaNames();sendMedia()};
+async function saveMu(){try{await idb('kv','readwrite',s=>s.put(MU,'music'))}catch(e){alert('Не удалось сохранить треки')}showMediaNames();sendMedia()}
+function drawMuList(){const L=$('eMuN');L.innerHTML='';if(!MU.length){L.textContent='Треков нет';return}
+  MU.forEach((t,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:4px;align-items:center;margin-top:3px';
+  r.innerHTML=`<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i+1}. </span>`;r.firstChild.append(t.name);
+  const mk=(x,f)=>{const b=document.createElement('button');b.className='btn';b.style.padding='2px 7px';b.textContent=x;b.onclick=f;r.appendChild(b)};
+  mk('↑',()=>{if(i>0){[MU[i-1],MU[i]]=[MU[i],MU[i-1]];saveMu()}});mk('✕',()=>{MU.splice(i,1);if(!MU.length)mOn=false;saveMu()});L.appendChild(r)})}
+loadMedia();
 </script>
 </body>
 </html>

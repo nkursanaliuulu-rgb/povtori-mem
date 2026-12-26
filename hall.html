@@ -44,13 +44,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0420;color:#fff;fon
 </head>
 <body>
 <div id="stage">
-  <div class="top">ПОВТОРИ <span>МЕМ</span></div>
+  <div class="top"><b id="t1" style="font-weight:900">ПОВТОРИ</b> <span id="t2">МЕМ</span></div>
   <div class="cnt" id="cnt"></div>
   <div class="pane" id="camP"><video id="v" class="mirror" playsinline muted autoplay></video><div class="wait" id="vw">Камера подключается…</div><div class="lbl">ГОСТЬ</div></div>
   <div class="vs">VS</div>
-  <div class="pane hid" id="memP"><img id="meme" alt=""><video id="memeV" loop muted playsinline></video><div class="q"><b>?</b><i>Какой мем?</i></div><div class="lbl">МЕМ</div></div>
-  <div id="res"><div class="rt">РЕЗУЛЬТАТ</div><img id="resImg" alt=""></div>
+  <div class="pane hid" id="memP"><img id="meme" alt=""><video id="memeV" loop muted playsinline></video><div class="q"><b>?</b><i id="tq">Какой мем?</i></div><div class="lbl">МЕМ</div></div>
+  <div id="res"><div class="rt" id="tr">РЕЗУЛЬТАТ</div><img id="resImg" alt=""></div>
   <div id="flash"></div>
+  <audio id="mus"></audio>
 </div>
 <div id="fs">🖥 Нажмите сюда — экран зала развернётся на весь экран</div>
 <script>
@@ -58,10 +59,12 @@ const EVENT=(()=>{const e=(new URLSearchParams(location.search).get('e')||'').to
 const $=id=>document.getElementById(id);
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`scale(${s}) translate(-50%,-50%)`;}
 addEventListener('resize',fit);fit();
-$('fs').onclick=()=>{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});$('fs').remove()};
+$('fs').onclick=()=>{if(window.__mWant&&$('mus').src)$('mus').play().catch(()=>{});document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});$('fs').remove()};
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement&&$('fs'))$('fs').remove()});
 // Состояние от пульта (тот же браузер)
 const bc=new BroadcastChannel('meme-'+EVENT);
+let PL=[],PI=0;
+document.getElementById('mus').addEventListener('ended',()=>{if(!PL.length)return;PI=(PI+1)%PL.length;const A=$('mus');A.src=PL[PI].u;A.play().catch(()=>{})});
 bc.onmessage=({data:m})=>{
   if(!m)return;
   if(m.t==='state'){
@@ -70,11 +73,17 @@ bc.onmessage=({data:m})=>{
       else{if($('meme').getAttribute('src')!==m.src)$('meme').src=m.src;V.pause()}}
     if(!m.shown)V.pause();
     $('memP').classList.toggle('hid',!m.shown);$('cnt').textContent=m.n?`${m.i+1} / ${m.n}`:'';$('v').classList.toggle('mirror',!!m.mirror);
+    if(m.tx){$('t1').textContent=m.tx.t1;$('t2').textContent=m.tx.t2;$('tq').textContent=m.tx.q;$('tr').textContent=m.tx.r}
     if(!m.result){$('res').classList.remove('on')}
   }
   if(m.t==='result'&&m.blob){const u=URL.createObjectURL(m.blob);const old=$('resImg').src;$('resImg').src=u;if(old.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(old),2000);
     $('res').classList.remove('on');void $('res').offsetWidth;$('res').classList.add('on');flash()}
   if(m.t==='flash')flash();
+  if(m.t==='bg'){const st=$('stage');if(st.dataset.bg)URL.revokeObjectURL(st.dataset.bg);if(m.blob){const u=URL.createObjectURL(m.blob);st.dataset.bg=u;st.style.background=`center/cover no-repeat url(${u})`}else{st.dataset.bg='';st.style.background=''}}
+  if(m.t==='music'){const A=$('mus');const sameN=PL.length===(m.list||[]).length&&PL.every((x,i)=>x.name===m.list[i].name);if(sameN)return;
+    PL.forEach(x=>URL.revokeObjectURL(x.u));PL=(m.list||[]).map(x=>({name:x.name,u:URL.createObjectURL(x.blob)}));PI=0;
+    if(PL.length){A.src=PL[0].u;if(window.__mWant)A.play().catch(()=>{})}else{A.removeAttribute('src');A.pause()}}
+  if(m.t==='mplay'){const A=$('mus');A.volume=Math.max(0,Math.min(1,m.vol));window.__mWant=m.on;if(m.on&&A.src){A.play().catch(()=>{})}else A.pause()}
 };
 function flash(){{$('flash').style.transition='none';$('flash').style.opacity=.9;requestAnimationFrame(()=>{$('flash').style.transition='opacity .5s';$('flash').style.opacity=0})}}
 
