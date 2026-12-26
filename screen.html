@@ -3,143 +3,239 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Повтори мем · пульт ведущего</title>
+<title>Повтори мем · пульт оператора</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:#0b0420;color:#fff;font-family:'Rubik',sans-serif;padding:16px 20px}
-h1{margin:0 0 12px;font:900 26px 'Unbounded';text-shadow:0 0 10px #ff2bd6}
+html,body{margin:0}
+body{background:#0b0420;color:#fff;font-family:'Rubik',sans-serif;padding:14px 18px}
+h1{margin:0 0 10px;font:900 24px 'Unbounded';text-shadow:0 0 10px #ff2bd6}
 h1 span{color:#22e6ff;text-shadow:0 0 10px #22e6ff}
-h1 small{font:600 15px 'Rubik';color:#a99bd0;text-shadow:none;margin-left:10px}
-.grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
-.card{background:#170735;border:2px solid #3a1d6b;border-radius:18px;padding:14px}
-.card h2{margin:0 0 10px;font:800 16px 'Rubik';color:#ffe14d;text-transform:uppercase;letter-spacing:.5px}
-#qr{background:#fff;border-radius:12px;padding:8px;width:100%;display:block}
-.url{font-size:12px;color:#a99bd0;word-break:break-all;margin-top:6px}
-.st{margin-top:10px;font-weight:800;font-size:17px;padding:9px 12px;border-radius:12px;background:#2a0f4f;text-align:center}
-.st.ok{background:#1f3a0a;color:#b6ff3b;box-shadow:0 0 14px rgba(182,255,59,.35)}
-.btn{border:0;border-radius:12px;padding:11px 14px;font:800 16px 'Rubik';cursor:pointer;background:#2a0f4f;color:#fff;border:2px solid #4a2a85}
+h1 small{font:600 14px 'Rubik';color:#a99bd0;text-shadow:none;margin-left:10px}
+.grid{display:grid;grid-template-columns:250px 1fr 1fr;gap:14px;align-items:start}
+.card{background:#170735;border:2px solid #3a1d6b;border-radius:16px;padding:12px}
+.card+.card{margin-top:12px}
+.card h2{margin:0 0 8px;font:800 14px 'Rubik';color:#ffe14d;text-transform:uppercase;letter-spacing:.5px}
+#qr{background:#fff;border-radius:10px;padding:6px;width:100%;display:block}
+.url{font-size:11px;color:#a99bd0;word-break:break-all;margin-top:4px}
+.st{margin-top:8px;font-weight:800;font-size:15px;padding:8px 10px;border-radius:10px;background:#2a0f4f;text-align:center}
+.st.ok{background:#1f3a0a;color:#b6ff3b;box-shadow:0 0 12px rgba(182,255,59,.35)}
+.btn{border-radius:10px;padding:9px 12px;font:800 14px 'Rubik';cursor:pointer;background:#2a0f4f;color:#fff;border:2px solid #4a2a85}
 .btn:hover{border-color:#22e6ff}
-.btn.big{background:linear-gradient(180deg,#ffe14d,#ffb31a);color:#1a0430;border:0}
-.btn.pink{background:#ff2bd6;color:#fff;border:0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.prev{position:relative;aspect-ratio:16/9;width:100%;border-radius:14px;overflow:hidden;background:#000;border:2px solid #22e6ff}
-.prev iframe{display:none}
-#pv{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:2%;padding:6% 3% 3%;background:radial-gradient(110% 80% at 50% 0%,#3a0d6b,#0b0420)}
-#pv .t{position:absolute;top:1.5%;left:0;right:0;text-align:center;font:900 clamp(14px,2.4vw,34px) 'Unbounded';text-shadow:0 0 10px #ff2bd6}
-#pv .t span{color:#22e6ff}
-#pv video,#pv img{width:100%;height:100%;border-radius:10px;background:#12052a}
-#pv video{object-fit:cover;border:3px solid #22e6ff}
-#pv video.mirror{transform:scaleX(-1)}
-#pv img{object-fit:contain;background:#000;border:3px solid #ff2bd6}
-.memes{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.memes img{height:70px;border-radius:8px;border:3px solid transparent;cursor:pointer;flex:none}
-.memes img.on{border-color:#ff2bd6}
-.snaps{display:flex;gap:8px;overflow-x:auto}
-.snaps a img{height:64px;border-radius:6px;border:2px solid #3a1d6b}
-.tip{font-size:13px;color:#a99bd0;line-height:1.4;margin:8px 0 0}
-label{font-size:15px;display:flex;gap:6px;align-items:center;cursor:pointer}
-select{background:#2a0f4f;color:#fff;border:2px solid #4a2a85;border-radius:10px;padding:8px;font:600 14px 'Rubik';max-width:100%}
+.btn.y{background:linear-gradient(180deg,#ffe14d,#ffb31a);color:#1a0430;border:0}
+.btn.p{background:#ff2bd6;border:0}
+.btn.g{background:#b6ff3b;color:#1a0430;border:0}
+.btn.w{width:100%}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tip{font-size:12px;color:#a99bd0;line-height:1.4;margin:6px 0 0}
+.prev{position:relative;aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;background:#000;border:2px solid #22e6ff}
+#v{width:100%;height:100%;object-fit:cover;display:block}
+#v.mirror{transform:scaleX(-1)}
+.sel{position:relative;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden;border:3px solid #4a2a85}
+.sel.live{border-color:#ff2bd6;box-shadow:0 0 22px rgba(255,43,214,.55)}
+#selImg{width:100%;height:100%;object-fit:contain}
+.badge{position:absolute;top:8px;left:8px;padding:4px 10px;border-radius:99px;font:800 13px 'Rubik';background:#2a0f4f}
+.sel.live .badge{background:#ff2bd6}
+.memes{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px;max-height:300px;overflow-y:auto}
+.mm{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;border:3px solid transparent;cursor:pointer;background:#000}
+.mm img{width:100%;height:100%;object-fit:cover}
+.mm.on{border-color:#ffe14d}
+.mm.shown::after{content:'В ЗАЛЕ';position:absolute;left:0;right:0;bottom:0;font:800 10px 'Rubik';text-align:center;background:#ff2bd6}
+.mm .x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:13px;line-height:22px;padding:0}
+.mm video{width:100%;height:100%;object-fit:cover}
+.mm .pl{position:absolute;bottom:3px;right:4px;font-size:16px;text-shadow:0 0 4px #000}
+.mm .mv{position:absolute;bottom:2px;left:2px;display:flex;gap:2px}
+.mm .mv button{width:20px;height:20px;border-radius:5px;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:12px;padding:0}
+#selVid{width:100%;height:100%;object-fit:contain;display:none}
+.sel.vid #selImg{display:none}.sel.vid #selVid{display:block}
+body.drag::after{content:'Отпустите файлы — добавлю в мемы';position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,43,214,.25);border:6px dashed #ff2bd6;font:900 34px 'Unbounded';z-index:99}
+.mm .n{position:absolute;top:2px;left:4px;font:800 11px 'Rubik';text-shadow:0 0 3px #000}
+.snaps{display:flex;gap:7px;overflow-x:auto}
+.snaps img{height:70px;border-radius:6px;border:2px solid #3a1d6b;cursor:pointer}
+.saved{font-weight:800;color:#b6ff3b;font-size:14px}
+.keys{font-size:12px;color:#a99bd0}
+kbd{background:#2a0f4f;border:1px solid #4a2a85;border-radius:5px;padding:1px 5px;font:700 11px 'Rubik';color:#fff}
+select{background:#2a0f4f;color:#fff;border:2px solid #4a2a85;border-radius:9px;padding:6px;font:600 13px 'Rubik';width:100%}
+label{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
-<h1>Повтори <span>мем</span> <small>пульт ведущего · зрители его не видят</small></h1>
+<h1>Повтори <span>мем</span> <small>пульт оператора · зал его не видит</small></h1>
 <div class="grid">
   <div>
     <div class="card">
-      <h2>📱 Камера-телефон</h2>
+      <h2>📱 Телефон ведущего</h2>
       <canvas id="qr"></canvas>
       <div class="url" id="url"></div>
       <div class="st" id="st">Телефон не подключён</div>
-      <p class="tip">Отсканируйте QR айфоном → «Включить камеру» → поставьте телефон напротив гостя.</p>
+      <p class="tip">Ведущий сканирует QR → «Включить камеру» → ходит по залу и жмёт «📸 Снимок».</p>
     </div>
-    <div class="card" style="margin-top:14px">
-      <h2>Запасной вариант</h2>
-      <div class="row"><select id="cams"><option value="">Камера ноутбука…</option></select></div>
-      <div class="row" style="margin-top:8px"><button class="btn" id="bLocal">Взять камеру ноутбука</button></div>
+    <div class="card">
+      <h2>📁 Снимки</h2>
+      <button class="btn w" id="bDir">📁 Выбрать папку для снимков</button>
+      <div class="saved" id="saved" style="margin-top:8px">Сохранено: 0</div>
+      <p class="tip" id="dirTip">Без папки снимки скачиваются в «Загрузки».</p>
+    </div>
+    <div class="card">
+      <h2>Запасная камера</h2>
+      <select id="cams"><option value="">Камера ноутбука…</option></select>
+      <button class="btn w" id="bLocal" style="margin-top:6px">Взять камеру ноутбука</button>
     </div>
   </div>
   <div>
     <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <h2 style="margin:0">Так видит зал</h2>
-        <button class="btn big" id="bHall">🖥 Открыть экран зала на втором мониторе</button>
-      </div>
-      <p class="tip" id="hallTip">Если окно открылось на ноутбуке: перетащите его на проектор (Windows: Win+Shift+→, Mac: перетащить мышкой) и нажмите в нём — развернётся на весь экран (или F11).</p>
-      <div class="prev" style="margin-top:10px"><div id="pv"><div class="t">ПОВТОРИ <span>МЕМ</span></div><video id="v" class="mirror" playsinline muted autoplay></video><img id="meme" alt=""></div></div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" id="bPrev">← Назад</button>
-        <button class="btn" id="bNext">Вперёд →</button>
-        <button class="btn pink" id="bSnap">📸 Снимок (пробел)</button>
-        <label><input type="checkbox" id="mir" checked> Зеркало</label>
-        <span id="cnt" style="margin-left:auto;font-weight:800;color:#ffe14d"></span>
-      </div>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Камера (видит зал)</h2><label><input type="checkbox" id="mir" checked> Зеркало</label></div>
+      <div class="prev" style="margin-top:8px"><video id="v" class="mirror" playsinline muted autoplay></video></div>
+      <button class="btn y w" id="bHall" style="margin-top:10px">🖥 Открыть экран зала на втором мониторе</button>
+      <p class="tip" id="hallTip">Окно откроется на проекторе. Если нет — перетащите его (Windows: Win+Shift+→) и нажмите в нём для полного экрана (или F11).</p>
     </div>
-    <div class="card" style="margin-top:14px">
-      <h2>Мемы</h2>
-      <div class="memes" id="memes"></div>
+    <div class="card">
+      <h2>Снимки этой игры</h2>
+      <div class="snaps" id="snaps"><span class="tip" style="margin:0">Пока нет. Снимок делает ведущий с телефона (или пробел здесь).</span></div>
     </div>
-    <div class="card" style="margin-top:14px">
-      <h2>Снимки <small style="color:#a99bd0;text-transform:none;font-weight:600">(нажмите, чтобы скачать)</small></h2>
-      <div class="snaps" id="snaps"><span class="tip" style="margin:0">Пока нет снимков</span></div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="sel" id="sel"><img id="selImg" alt=""><video id="selVid" loop muted playsinline autoplay></video><span class="badge" id="badge">Зал не видит</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn p" id="bShow">👁 Показать залу <kbd>Enter</kbd></button>
+        <button class="btn" id="bHide">🙈 Скрыть мем <kbd>H</kbd></button>
+        <button class="btn g" id="bNext">Дальше → <kbd>N</kbd></button>
+      </div>
+      <p class="keys" style="margin:8px 0 0"><kbd>←</kbd> <kbd>→</kbd> выбрать мем · <kbd>Пробел</kbd> снимок с пульта · «Дальше» = убрать результат, скрыть мем, выбрать следующий</p>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Мемы <span id="mcount"></span></h2>
+        <div class="row"><label style="font-size:13px"><input type="checkbox" id="snd"> 🔊 звук видео</label><label class="btn" style="padding:6px 10px">➕ Добавить мемы<input type="file" id="addF" accept="image/*,video/mp4,video/webm,video/quicktime,.mov,.gif" multiple hidden></label></div></div>
+      <p class="tip" style="margin:4px 0 0">Картинки, GIF и видео (mp4/webm/mov до 100 МБ). Можно перетащить файлы в окно.</p>
+      <div class="memes" id="memes" style="margin-top:8px"></div>
     </div>
   </div>
 </div>
 
 <script src="qrcode.min.js"></script>
 <script src="supabase.js"></script>
+<script src="ice-config.js"></script>
 <script>
 const SB_URL='https://pxkqsapnjphofiktrzes.supabase.co';
 const SB_KEY='sb_publishable_SZ4yZkWnImwGW6wJpXi2Ow_cGaVbdNL';
 const EVENT=(()=>{const e=(new URLSearchParams(location.search).get('e')||'').toLowerCase().trim();return /^[a-z0-9-]{1,40}$/.test(e)?e:'party1'})();
 const $=id=>document.getElementById(id);
-const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
-const MEMES=['01-harold','02-disaster-girl','03-pikachu','04-roll-safe','05-success-kid'].map(n=>'img/memes/'+n+'.jpg');
-let idx=0, stream=null, pc=null, phone=null, sess=null, hall=null;
-window.__memeStream=()=>stream;   // экран зала берёт видео отсюда
+const ICE=memeIce();
+const BUILT=[['harold','Гарольд'],['disaster-girl','Девочка и пожар'],['pikachu','Удивлённый Пикачу'],['roll-safe','Подумай головой'],['success-kid','Успешный малыш'],
+ ['bad-luck-brian','Неудачник Брайан'],['laughing-leo','Смеющийся Лео'],['fry','Фрай: не уверен'],['leo-cheers','Лео с бокалом'],['grandma','Бабушка и интернет'],
+ ['megamind','Мегамозг'],['look-at-me','Посмотри на меня'],['oprah','Опра: всем по…'],['absolute-cinema','Абсолютное кино'],['monkey-puppet','Неловкая обезьянка']]
+ .map(([f,n],i)=>({id:'b'+i,name:n,src:`img/memes/${String(i+1).padStart(2,'0')}-${f}.jpg`}));
+let MEMES=[...BUILT], sel=0, shown=false, result=false, stream=null, pc=null, phone=null, sess=null, hall=null;
+window.__memeStream=()=>stream;
 const bc=new BroadcastChannel('meme-'+EVENT);
 
-// ---------- мемы ----------
-function abs(p){return new URL(p,location.href).href}
-function render(){
-  $('meme').src=MEMES[idx];$('cnt').textContent=`Мем ${idx+1} из ${MEMES.length}`;
-  [...$('memes').children].forEach((im,i)=>im.classList.toggle('on',i===idx));
-  bc.postMessage({t:'state',src:abs(MEMES[idx]),i:idx,n:MEMES.length,mirror:$('mir').checked});
-}
-MEMES.forEach((m,i)=>{const im=new Image();im.src=m;im.onclick=()=>{idx=i;render()};$('memes').appendChild(im)});
-const go=d=>{idx=(idx+d+MEMES.length)%MEMES.length;render()};
-$('bPrev').onclick=()=>go(-1);$('bNext').onclick=()=>go(1);
-$('mir').onchange=()=>{$('v').classList.toggle('mirror',$('mir').checked);render()};
-bc.onmessage=({data:m})=>{if(m&&m.t==='hall-ready')render()};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
-  if(e.key==='ArrowRight'){go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}else if(e.code==='Space'){snap();e.preventDefault()}});
+// ---------- IndexedDB: свои мемы + папка ----------
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('povtori-mem',1);r.onupgradeneeded=()=>{r.result.createObjectStore('memes',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idb(store,mode,fn){const db=await dbp;return new Promise((res,rej)=>{const tx=db.transaction(store,mode);const r=fn(tx.objectStore(store));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}
 
-// ---------- снимок: камера | мем ----------
-let nSnap=0;
-function snap(){
-  const v=$('v'),m=$('meme');const W=1600,H=900,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  g.fillStyle='#0b0420';g.fillRect(0,0,W,H);
-  const box=(x,y,w,h,col)=>{g.strokeStyle=col;g.lineWidth=8;g.strokeRect(x,y,w,h)};
-  const cx=40,cy=120,cw=740,ch=740;
-  if(v.videoWidth){const s=Math.max(cw/v.videoWidth,ch/v.videoHeight),dw=v.videoWidth*s,dh=v.videoHeight*s;
-    g.save();g.beginPath();g.rect(cx,cy,cw,ch);g.clip();
-    if($('mir').checked){g.translate(cx*2+cw,0);g.scale(-1,1)}
-    g.drawImage(v,cx+(cw-dw)/2,cy+(ch-dh)/2,dw,dh);g.restore();}
-  box(cx,cy,cw,ch,'#22e6ff');
-  const mx=820;g.fillStyle='#000';g.fillRect(mx,cy,cw,ch);
-  if(m.naturalWidth){const s=Math.min(cw/m.naturalWidth,ch/m.naturalHeight),dw=m.naturalWidth*s,dh=m.naturalHeight*s;g.drawImage(m,mx+(cw-dw)/2,cy+(ch-dh)/2,dw,dh)}
-  box(mx,cy,cw,ch,'#ff2bd6');
-  g.fillStyle='#fff';g.font="900 64px Unbounded, sans-serif";g.textAlign='center';g.shadowColor='#ff2bd6';g.shadowBlur=24;g.fillText('ПОВТОРИ МЕМ',W/2,85);
-  const url=c.toDataURL('image/jpeg',.9);nSnap++;
-  if(nSnap===1)$('snaps').innerHTML='';
-  const a=document.createElement('a');a.href=url;a.download=`povtori-mem-${nSnap}.jpg`;a.innerHTML=`<img src="${url}">`;$('snaps').prepend(a);
-  bc.postMessage({t:'flash'});window.__lastSnap=url;
+// ---------- мемы ----------
+const cur=()=>MEMES[sel];
+function abs(p){return new URL(p,location.href).href}
+function push(){
+  const m=cur();
+  bc.postMessage({t:'state',shown,result,src:shown?abs(m.src):null,kind:m.kind||'img',sound:$('snd').checked,i:sel,n:MEMES.length,mirror:$('mir').checked});
+  sendSig({t:'state',shown,label:m.name});
 }
-$('bSnap').onclick=snap;
+function render(){
+  const m=cur();const isV=m.kind==='video';$('sel').classList.toggle('vid',isV);if(isV){if($('selVid').getAttribute('src')!==m.src){$('selVid').src=m.src;$('selVid').play().catch(()=>{})}}else{$('selVid').removeAttribute('src');$('selImg').src=m.src}$('sel').classList.toggle('live',shown);
+  $('badge').textContent=shown?'👁 В ЗАЛЕ: '+m.name:'Зал не видит · '+m.name;
+  [...$('memes').children].forEach((el,i)=>{el.classList.toggle('on',i===sel);el.classList.toggle('shown',i===sel&&shown)});
+  $('mcount').textContent='('+MEMES.length+')';push();
+}
+function drawGrid(){
+  const g=$('memes');g.innerHTML='';
+  MEMES.forEach((m,i)=>{const d=document.createElement('div');d.className='mm';d.innerHTML=(m.kind==='video'?`<video src="${m.src}#t=0.5" muted preload="metadata"></video>`:`<img src="${m.src}" alt="">`)+`<span class="n">${i+1}</span>`+(m.kind==='video'||m.kind==='gif'?'<span class="pl">▶</span>':'');d.title=m.name;
+    d.onclick=()=>pick(i);
+    if(m.custom){const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Удалить';x.onclick=async e=>{e.stopPropagation();await idb('memes','readwrite',s=>s.delete(m.id));URL.revokeObjectURL(m.src);MEMES.splice(i,1);if(sel>=MEMES.length)sel=0;drawGrid();render()};d.appendChild(x);
+      const mv=document.createElement('div');mv.className='mv';mv.innerHTML='<button title="Левее">‹</button><button title="Правее">›</button>';
+      mv.children[0].onclick=e=>{e.stopPropagation();move(i,-1)};mv.children[1].onclick=e=>{e.stopPropagation();move(i,1)};d.appendChild(mv)}
+    g.appendChild(d)});
+}
+function pick(i){sel=(i+MEMES.length)%MEMES.length;shown=false;result=false;render()}
+function show(){shown=true;result=false;render()}
+function hide(){shown=false;result=false;render()}
+function next(){pick(sel+1)}
+$('bShow').onclick=show;$('bHide').onclick=hide;$('bNext').onclick=next;
+$('mir').onchange=()=>{$('v').classList.toggle('mirror',$('mir').checked);push()};
+bc.onmessage=({data:m})=>{if(m&&m.t==='hall-ready'){push();if(result&&lastBlob)bc.postMessage({t:'result',blob:lastBlob})}};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key;
+  if(k==='ArrowRight')pick(sel+1);else if(k==='ArrowLeft')pick(sel-1);else if(k==='Enter')show();
+  else if(k==='h'||k==='H'||k==='р'||k==='Р'||k==='Escape')hide();else if(k==='n'||k==='N'||k==='т'||k==='Т')next();
+  else if(e.code==='Space')snapFromVideo();else return;e.preventDefault()});
+function kindOf(f){if(f.type==='image/gif'||/\.gif$/i.test(f.name))return 'gif';if(f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v)$/i.test(f.name))return 'video';if(f.type.startsWith('image/'))return 'img';return null}
+async function addFiles(files){let bad=0;
+  for(const f of files){const kind=kindOf(f);if(!kind||f.size>100*1024*1024){bad++;continue}
+    const id='c'+Date.now()+Math.random().toString(36).slice(2,6),name=f.name.replace(/\.[^.]+$/,'').slice(0,40),at=Date.now()+Math.random();
+    try{await idb('memes','readwrite',st=>st.put({id,name,kind,blob:f,at}))}catch(e){bad++;continue}
+    MEMES.push({id,name,kind,at,src:URL.createObjectURL(f),custom:true})}
+  drawGrid();render();if(bad)alert('Не добавлено файлов: '+bad+' (не картинка/видео или больше 100 МБ)')}
+$('addF').onchange=async e=>{await addFiles([...e.target.files]);e.target.value=''};
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
+async function move(i,d){const j=i+d;if(j<0||j>=MEMES.length||!MEMES[j].custom||!MEMES[i].custom)return;
+  const A=MEMES[i],B=MEMES[j];[A.at,B.at]=[B.at,A.at];MEMES[i]=B;MEMES[j]=A;if(sel===i)sel=j;else if(sel===j)sel=i;
+  for(const m of [A,B])await idb('memes','readwrite',st=>{const r=st.get(m.id);r.onsuccess=()=>{if(r.result){r.result.at=m.at;st.put(r.result)}};return r});
+  drawGrid();render()}
+$('snd').onchange=push;
+async function loadCustom(){try{const all=await idb('memes','readonly',s=>s.getAll());(all||[]).sort((a,b)=>a.at-b.at).forEach(r=>MEMES.push({id:r.id,name:r.name,kind:r.kind||'img',at:r.at,src:URL.createObjectURL(r.blob),custom:true}))}catch(e){}}
+
+// ---------- снимок: кадр гостя + мем → экран зала + файл ----------
+let nSnap=0,lastBlob=null;
+const loadImg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
+async function compose(frame){ // frame: ImageBitmap/Image/Video
+  const fw=frame.videoWidth||frame.width,fh=frame.videoHeight||frame.height;const m=cur();let mi=null;
+  try{const hd=hall&&!hall.closed&&hall.document;if(hd){const el=m.kind==='video'?hd.getElementById('memeV'):hd.getElementById('meme');if(el&&(el.videoWidth||el.naturalWidth))mi=el}}catch(e){}
+  if(!mi)mi=m.kind==='video'?$('selVid'):(m.kind==='gif'?$('selImg'):await loadImg(m.src));
+  const W=1920,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3a0d6b');gr.addColorStop(1,'#0b0420');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const y=150,bw=880,bh=880,lx=50,rx=W-50-bw;
+  g.save();g.beginPath();g.rect(lx,y,bw,bh);g.clip();const s=Math.max(bw/fw,bh/fh),dw=fw*s,dh=fh*s;
+  if($('mir').checked){g.translate(lx*2+bw,0);g.scale(-1,1)}g.drawImage(frame,lx+(bw-dw)/2,y+(bh-dh)/2,dw,dh);g.restore();
+  g.fillStyle='#000';g.fillRect(rx,y,bw,bh);const mw=mi.videoWidth||mi.naturalWidth,mh=mi.videoHeight||mi.naturalHeight;if(mw){const s2=Math.min(bw/mw,bh/mh);
+  g.drawImage(mi,rx+(bw-mw*s2)/2,y+(bh-mh*s2)/2,mw*s2,mh*s2)}
+  g.lineWidth=10;g.strokeStyle='#22e6ff';g.strokeRect(lx,y,bw,bh);g.strokeStyle='#ff2bd6';g.strokeRect(rx,y,bw,bh);
+  g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#ff2bd6';g.shadowBlur=30;g.font="900 84px Unbounded, sans-serif";g.fillText('ПОВТОРИ МЕМ',W/2,112);
+  g.shadowBlur=0;g.font="800 30px Rubik, sans-serif";g.fillStyle='#ffe14d';g.fillText(m.name,rx+bw/2,y+bh+44);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+}
+async function finishSnap(frame,src){
+  const blob=await compose(frame);lastBlob=blob;nSnap++;shown=true;result=true;render();
+  bc.postMessage({t:'result',blob});
+  const u=URL.createObjectURL(blob);if(nSnap===1)$('snaps').innerHTML='';
+  const im=new Image();im.src=u;im.title='Открыть';im.onclick=()=>window.open(u);$('snaps').prepend(im);
+  const t=new Date(),pad=n=>String(n).padStart(2,'0');
+  const name=`мем-${pad(sel+1)}-${pad(t.getHours())}${pad(t.getMinutes())}${pad(t.getSeconds())}.jpg`;
+  await saveFile(name,blob);window.__last={src,w:frame.videoWidth||frame.width,h:frame.videoHeight||frame.height,size:blob.size,name};
+}
+async function snapFromVideo(){const v=$('v');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);await finishSnap(c,'video')}
+
+// ---------- сохранение в папку (Chrome/Edge) или в «Загрузки» ----------
+let dir=null,saved=0;
+function savedText(){$('saved').textContent=dir?`Сохранено: ${saved} в папку «${dir.name}»`:`Сохранено: ${saved} в «Загрузки»`}
+async function useDir(h,ask){try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});
+  if(p==='granted'){dir=h;$('bDir').textContent='📁 Сменить папку';$('dirTip').textContent='Каждый снимок пишется в папку сам.';savedText();return true}}catch(e){}return false}
+$('bDir').onclick=async()=>{
+  if(pendingDir){if(await useDir(pendingDir,true)){pendingDir=null;return}}
+  if(!window.showDirectoryPicker){$('dirTip').textContent='Этот браузер не умеет писать в папку — снимки идут в «Загрузки». Для папки откройте пульт в Chrome или Edge.';return}
+  try{const h=await showDirectoryPicker({id:'povtori-mem',mode:'readwrite',startIn:'pictures'});if(await useDir(h,true)){try{await idb('kv','readwrite',s=>s.put(h,'dir'))}catch(e){}}}catch(e){}
+};
+let pendingDir=null;
+(async()=>{try{const h=await idb('kv','readonly',s=>s.get('dir'));if(h&&!(await useDir(h,false))){pendingDir=h;$('bDir').textContent=`📁 Разрешить запись в «${h.name}»`}}catch(e){}})();
+async function saveFile(name,blob){
+  if(dir){try{const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(blob);await w.close();saved++;savedText();return 'dir'}
+    catch(e){console.warn('folder write failed',e);$('dirTip').textContent='Не получилось записать в папку — сохраняю в «Загрузки».'}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);saved++;savedText();return 'download';
+}
 
 // ---------- экран зала ----------
 $('bHall').onclick=async()=>{
@@ -148,55 +244,66 @@ $('bHall').onclick=async()=>{
     if(o){feat=`popup,left=${o.availLeft},top=${o.availTop},width=${o.availWidth},height=${o.availHeight}`;moved=true}}}catch(e){}
   hall=window.open('hall.html?e='+EVENT,'meme-hall-'+EVENT,feat);
   $('hallTip').textContent=moved?'Экран зала открыт на втором мониторе. Нажмите в нём один раз — развернётся на весь экран.':
-    'Окно открыто. Перетащите его на проектор (Windows: Win+Shift+→, Mac: мышкой) и нажмите в нём — развернётся на весь экран (или F11).';
-  setTimeout(render,800);
+    'Окно открыто. Перетащите его на проектор (Windows: Win+Shift+→, Mac: мышкой) и нажмите в нём — на весь экран (или F11).';
+  setTimeout(push,800);
 };
 
 // ---------- QR ----------
-const phoneUrl=new URL('phone.html?e='+EVENT,location.href).href;
-$('url').textContent=phoneUrl;
-QRCode.toCanvas($('qr'),phoneUrl,{width:268,margin:1});
+const phoneUrl=new URL('phone.html?e='+EVENT+(new URLSearchParams(location.search).get('relay')==='1'?'&relay=1':''),location.href).href;
+$('url').textContent=phoneUrl;QRCode.toCanvas($('qr'),phoneUrl,{width:226,margin:1});
 
-// ---------- приём видео с телефона (WebRTC, сигналы через Supabase Realtime) ----------
+// ---------- телефон: WebRTC, сигналы через Supabase Realtime ----------
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const ch=sb.channel('meme:'+EVENT,{config:{broadcast:{self:false}}});
-const send=p=>ch.send({type:'broadcast',event:'sig',payload:Object.assign({from:'screen'},p)});
+const sendSig=p=>{try{ch.send({type:'broadcast',event:'sig',payload:Object.assign({from:'screen'},p)})}catch(e){}};
 function status(t,ok){$('st').textContent=t;$('st').classList.toggle('ok',!!ok)}
 function setStream(s){stream=s;$('v').srcObject=s;if(s)$('v').play().catch(()=>{})}
+const snapWait={}; // id → {timer, done}
+let rx=null; // приём файла по каналу данных
+function onData(ev){
+  if(typeof ev.data==='string'){const m=JSON.parse(ev.data);
+    if(m.t==='img')rx={id:m.id,size:m.size,parts:[],got:0};
+    else if(m.t==='end'&&rx&&rx.id===m.id){const r=rx;rx=null;const w=snapWait[r.id];if(w&&w.done)return;if(w){clearTimeout(w.timer);w.done=true}
+      createImageBitmap(new Blob(r.parts,{type:'image/jpeg'})).then(bm=>finishSnap(bm,'phone')).catch(()=>snapFromVideo())}
+  }else if(rx){rx.parts.push(ev.data);rx.got+=ev.data.byteLength}
+}
+function onSnapCmd(id){if(snapWait[id])return;snapWait[id]={done:false,timer:setTimeout(()=>{const w=snapWait[id];if(!w.done){w.done=true;snapFromVideo()}},6000)}}
 async function onOffer(m){
   if(pc){try{pc.close()}catch(e){}}
   phone=m.id;sess=m.sess;const my=sess;
   pc=new RTCPeerConnection(ICE);
   pc.ontrack=e=>{if(my===sess)setStream(e.streams[0]||new MediaStream([e.track]))};
-  pc.onicecandidate=e=>{if(e.candidate&&my===sess)send({t:'ice',to:phone,sess:my,cand:e.candidate.toJSON()})};
+  pc.ondatachannel=e=>{e.channel.binaryType='arraybuffer';e.channel.onmessage=onData};
+  pc.onicecandidate=e=>{if(e.candidate&&my===sess)sendSig({t:'ice',to:phone,sess:my,cand:e.candidate.toJSON()})};
   pc.onconnectionstatechange=()=>{if(my!==sess)return;const s=pc.connectionState;
-    if(s==='connected')status('✅ Телефон подключён',true);
+    if(s==='connected'){status('✅ Телефон подключён',true);push()}
     else if(s==='connecting'||s==='new')status('Соединяюсь с телефоном…');
     else status('Телефон отключился, жду переподключения…');};
   await pc.setRemoteDescription(m.sdp);
   const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
-  send({t:'answer',to:phone,sess:my,sdp:pc.localDescription.toJSON()});
+  sendSig({t:'answer',to:phone,sess:my,sdp:pc.localDescription.toJSON()});
   for(const c of (pending[my]||[]))try{await pc.addIceCandidate(c)}catch(e){}
   delete pending[my];
 }
 const pending={};
 ch.on('broadcast',{event:'sig'},async({payload:m})=>{
   if(!m||m.from!=='phone')return;
-  if(m.t==='hello')send({t:'screen-ready'});
+  if(m.t==='hello'){sendSig({t:'screen-ready'});push()}
   else if(m.t==='offer')onOffer(m).catch(e=>console.warn(e));
+  else if(m.t==='snap'&&m.snap)onSnapCmd(String(m.snap).slice(0,40));
   else if(m.t==='ice'&&m.cand){if(pc&&m.sess===sess&&pc.remoteDescription){try{await pc.addIceCandidate(m.cand)}catch(e){}}else (pending[m.sess]=pending[m.sess]||[]).push(m.cand)}
-}).subscribe(s=>{if(s==='SUBSCRIBED')send({t:'screen-ready'});else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('Нет связи с сервером, переподключаюсь…')});
-setInterval(()=>{if(!pc||pc.connectionState!=='connected')send({t:'screen-ready'})},5000);
+}).subscribe(s=>{if(s==='SUBSCRIBED')sendSig({t:'screen-ready'});else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('Нет связи с сервером, переподключаюсь…')});
+setInterval(()=>{if(!pc||pc.connectionState!=='connected')sendSig({t:'screen-ready'})},5000);
 
-// ---------- запасной вариант: камера ноутбука ----------
-async function listCams(){try{const d=await navigator.mediaDevices.enumerateDevices();const sel=$('cams');sel.length=1;
-  d.filter(x=>x.kind==='videoinput').forEach((x,i)=>{const o=document.createElement('option');o.value=x.deviceId;o.textContent=x.label||('Камера '+(i+1));sel.appendChild(o)})}catch(e){}}
+// ---------- запасная камера ноутбука ----------
+async function listCams(){try{const d=await navigator.mediaDevices.enumerateDevices();const s=$('cams');s.length=1;
+  d.filter(x=>x.kind==='videoinput').forEach((x,i)=>{const o=document.createElement('option');o.value=x.deviceId;o.textContent=x.label||('Камера '+(i+1));s.appendChild(o)})}catch(e){}}
 $('bLocal').onclick=async()=>{try{const id=$('cams').value;
-  const s=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:{width:{ideal:1280}},audio:false});
+  const s=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:{width:{ideal:1920}},audio:false});
   if(pc){try{pc.close()}catch(e){}pc=null}setStream(s);status('Камера ноутбука',true);listCams()}catch(e){status('Камера ноутбука недоступна')}};
 listCams();
-render();
-window.__pult=()=>({connected:!!(pc&&pc.connectionState==='connected'),w:$('v').videoWidth,h:$('v').videoHeight,snaps:nSnap,idx});
+loadCustom().then(()=>{drawGrid();render()});
+window.__pult=()=>({connected:!!(pc&&pc.connectionState==='connected'),w:$('v').videoWidth,h:$('v').videoHeight,snaps:nSnap,saved,dir:dir&&dir.name,sel,shown,result,memes:MEMES.length,last:window.__last||null});
 </script>
 </body>
 </html>

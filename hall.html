@@ -24,6 +24,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0420;color:#fff;fon
 .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:700 40px/1.3 'Rubik';color:#a99bd0;padding:40px}
 .vs{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);font:900 70px 'Unbounded';color:#ffe14d;text-shadow:0 0 20px #ffb31a}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+.q{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#3a0d6b,#12052a);transition:opacity .5s}
+.q b{font:900 420px/1 'Unbounded';color:#ffe14d;text-shadow:0 0 40px #ffb31a,0 0 90px #ff2bd6;animation:pulse 1.6s ease-in-out infinite}
+.q i{font:800 42px 'Rubik';font-style:normal;color:#e3d4ff;margin-top:10px}
+@keyframes pulse{50%{transform:scale(1.08) rotate(-4deg)}}
+#meme{transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+#memeV{width:100%;height:100%;object-fit:contain;display:none;background:#000;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+#memP.isv #meme{display:none}#memP.isv #memeV{display:block}
+#memP.hid #memeV{transform:scale(.6) rotate(-8deg);opacity:0}
+#memP.hid #meme{transform:scale(.6) rotate(-8deg);opacity:0}
+#memP:not(.hid) .q{opacity:0;pointer-events:none}
+#res{position:absolute;inset:0;background:#0b0420;display:none;align-items:center;justify-content:center;flex-direction:column}
+#res.on{display:flex;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+#res .rt{font:900 76px 'Unbounded';color:#ffe14d;text-shadow:0 0 20px #ffb31a,0 0 50px #ff2bd6;margin-bottom:20px;letter-spacing:4px}
+#res img{max-width:1760px;max-height:860px;border:10px solid #ffe14d;border-radius:26px;box-shadow:0 0 70px rgba(255,225,77,.6)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
 #fs{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(11,4,32,.85);font:800 34px 'Rubik';cursor:pointer;text-align:center;padding:30px;z-index:9}
 </style>
 </head>
@@ -33,7 +48,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0420;color:#fff;fon
   <div class="cnt" id="cnt"></div>
   <div class="pane" id="camP"><video id="v" class="mirror" playsinline muted autoplay></video><div class="wait" id="vw">Камера подключается…</div><div class="lbl">ГОСТЬ</div></div>
   <div class="vs">VS</div>
-  <div class="pane" id="memP"><img id="meme" alt=""><div class="lbl">МЕМ</div></div>
+  <div class="pane hid" id="memP"><img id="meme" alt=""><video id="memeV" loop muted playsinline></video><div class="q"><b>?</b><i>Какой мем?</i></div><div class="lbl">МЕМ</div></div>
+  <div id="res"><div class="rt">РЕЗУЛЬТАТ</div><img id="resImg" alt=""></div>
   <div id="flash"></div>
 </div>
 <div id="fs">🖥 Нажмите сюда — экран зала развернётся на весь экран</div>
@@ -48,9 +64,19 @@ document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement&
 const bc=new BroadcastChannel('meme-'+EVENT);
 bc.onmessage=({data:m})=>{
   if(!m)return;
-  if(m.t==='state'){if(m.src&&$('meme').getAttribute('src')!==m.src)$('meme').src=m.src;$('cnt').textContent=m.n?`${m.i+1} / ${m.n}`:'';$('v').classList.toggle('mirror',!!m.mirror)}
-  if(m.t==='flash'){$('flash').style.transition='none';$('flash').style.opacity=.9;requestAnimationFrame(()=>{$('flash').style.transition='opacity .5s';$('flash').style.opacity=0})}
+  if(m.t==='state'){
+    const V=$('memeV'),isv=m.kind==='video';$('memP').classList.toggle('isv',!!(m.shown&&isv));
+    if(m.shown&&m.src){if(isv){if(V.getAttribute('src')!==m.src){V.src=m.src}V.muted=!m.sound;V.play().catch(()=>{V.muted=true;V.play().catch(()=>{})})}
+      else{if($('meme').getAttribute('src')!==m.src)$('meme').src=m.src;V.pause()}}
+    if(!m.shown)V.pause();
+    $('memP').classList.toggle('hid',!m.shown);$('cnt').textContent=m.n?`${m.i+1} / ${m.n}`:'';$('v').classList.toggle('mirror',!!m.mirror);
+    if(!m.result){$('res').classList.remove('on')}
+  }
+  if(m.t==='result'&&m.blob){const u=URL.createObjectURL(m.blob);const old=$('resImg').src;$('resImg').src=u;if(old.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(old),2000);
+    $('res').classList.remove('on');void $('res').offsetWidth;$('res').classList.add('on');flash()}
+  if(m.t==='flash')flash();
 };
+function flash(){{$('flash').style.transition='none';$('flash').style.opacity=.9;requestAnimationFrame(()=>{$('flash').style.transition='opacity .5s';$('flash').style.opacity=0})}}
 bc.postMessage({t:'hall-ready'});
 // Видео берём прямо у пульта (окно открыто им, тот же сайт)
 setInterval(()=>{
@@ -59,7 +85,7 @@ setInterval(()=>{
   $('vw').style.display=s?'none':'flex';
   if(!s)$('vw').textContent=window.opener?'Камера подключается…':'Откройте экран зала кнопкой на пульте ведущего';
 },700);
-window.__hall=()=>({hasVideo:!!$('v').srcObject,w:$('v').videoWidth,h:$('v').videoHeight,meme:$('meme').getAttribute('src'),cnt:$('cnt').textContent});
+window.__hall=()=>({hasVideo:!!$('v').srcObject,w:$('v').videoWidth,h:$('v').videoHeight,meme:$('meme').getAttribute('src'),cnt:$('cnt').textContent,shown:!$('memP').classList.contains('hid'),result:$('res').classList.contains('on'),resW:$('resImg').naturalWidth,vidT:$('memeV').currentTime,vidOn:$('memP').classList.contains('isv'),muted:$('memeV').muted});
 </script>
 </body>
 </html>

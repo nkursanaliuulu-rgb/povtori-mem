@@ -29,6 +29,10 @@ h1 span{color:#22e6ff;text-shadow:0 0 12px #22e6ff,0 0 30px #22e6ff}
 .err{color:#ffb3d9;font-size:17px;line-height:1.4;margin:0;min-height:1em}
 .row{display:flex;gap:12px;width:100%}
 .hidden{display:none!important}
+.snap{font-size:30px;padding:26px 16px;background:linear-gradient(180deg,#ff5be3,#ff2bd6);color:#fff;box-shadow:0 8px 0 #9a0f80,0 0 36px rgba(255,43,214,.6)}
+.snap:active{box-shadow:0 2px 0 #9a0f80}
+.meme{font-size:18px;font-weight:800;color:#ffe14d;min-height:1.2em}
+#fl{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s}
 </style>
 </head>
 <body>
@@ -38,6 +42,8 @@ h1 span{color:#22e6ff;text-shadow:0 0 12px #22e6ff,0 0 30px #22e6ff}
   <div class="vid mirror" id="vbox"><video id="v" playsinline muted autoplay></video></div>
   <div class="st" id="st">Экран: подключаюсь…</div>
   <p class="err" id="err"></p>
+  <div class="meme" id="meme"></div>
+  <button class="btn snap hidden" id="snap">📸 Снимок</button>
   <button class="btn" id="go">📷 Включить камеру</button>
   <div class="row hidden" id="ctl">
     <button class="btn ghost" id="flip">🔄 Другая камера</button>
@@ -45,16 +51,19 @@ h1 span{color:#22e6ff;text-shadow:0 0 12px #22e6ff,0 0 30px #22e6ff}
   </div>
   <p class="small">Откройте в Safari или Chrome. Не блокируйте экран телефона, пока идёт конкурс.</p>
 </main>
+<div id="fl"></div>
 
 <script src="supabase.js"></script>
+<script src="ice-config.js"></script>
 <script>
 const SB_URL='https://pxkqsapnjphofiktrzes.supabase.co';
 const SB_KEY='sb_publishable_SZ4yZkWnImwGW6wJpXi2Ow_cGaVbdNL';
 const EVENT=(()=>{const e=(new URLSearchParams(location.search).get('e')||'').toLowerCase().trim();return /^[a-z0-9-]{1,40}$/.test(e)?e:'party1'})();
 const $=id=>document.getElementById(id);
 // STUN: адрес снаружи. TURN без регистрации надёжного нет, поэтому через разные сети (мобильный интернет ↔ Wi-Fi за строгим роутером) может не соединиться.
-const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
+const ICE=memeIce();
 const me=Math.random().toString(36).slice(2,10);
+let dc=null, snapN=0;
 let stream=null, facing='user', pc=null, sess=null, screenSeen=false, connected=false, wake=null;
 
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -67,6 +76,7 @@ ch.on('broadcast',{event:'sig'},async({payload:m})=>{
   if(m.t==='screen-ready'){screenSeen=true;if(stream)negotiate();else status('Экран найден. Включите камеру')}
   else if(m.t==='answer'&&m.to===me&&m.sess===sess&&pc){try{await pc.setRemoteDescription(m.sdp)}catch(e){console.warn(e)}}
   else if(m.t==='ice'&&m.to===me&&m.sess===sess&&pc&&m.cand){try{await pc.addIceCandidate(m.cand)}catch(e){}}
+  else if(m.t==='state'){$('meme').textContent=m.shown?('На экране: '+(m.label||'мем')):(m.label?('Мем выбран, ещё не показан'):'')}
   else if(m.t==='busy'&&m.to===me){status('Экран уже показывает другой телефон');}
 }).subscribe(st=>{if(st==='SUBSCRIBED'){send({t:'hello'});if(!stream)status('Ищу экран…')}
   else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('Нет связи с сервером, пробую ещё раз…')});
@@ -77,6 +87,7 @@ async function negotiate(){
   sess=Math.random().toString(36).slice(2,10);const my=sess;
   pc=new RTCPeerConnection(ICE);
   for(const tr of stream.getTracks())pc.addTrack(tr,stream);
+  dc=pc.createDataChannel('snap',{ordered:true});dc.binaryType='arraybuffer';
   pc.onicecandidate=e=>{if(e.candidate&&my===sess)send({t:'ice',sess:my,cand:e.candidate.toJSON()})};
   pc.onconnectionstatechange=()=>{
     if(my!==sess)return;const s=pc.connectionState;
@@ -94,10 +105,10 @@ async function negotiate(){
 async function camOn(){
   $('err').textContent='';
   try{
-    const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+    const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:false});
     if(stream)stream.getTracks().forEach(t=>t.stop());
     stream=ns;$('v').srcObject=stream;$('vbox').style.display='block';$('vbox').classList.toggle('mirror',facing==='user');
-    $('go').classList.add('hidden');$('ctl').classList.remove('hidden');$('lead').textContent='Камера включена. Наведите её на гостя.';
+    $('go').classList.add('hidden');$('snap').classList.remove('hidden');$('ctl').classList.remove('hidden');$('lead').textContent='Камера включена. Наведите её на гостя.';
     try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}
     // уже соединены — просто меняем видео без переподключения
     const snd=pc&&pc.getSenders().find(s=>s.track&&s.track.kind==='video');
@@ -107,6 +118,26 @@ async function camOn(){
   }
 }
 $('go').onclick=camOn;
+// Снимок: кадр в полном разрешении из камеры телефона → по WebRTC (канал данных) на пульт
+async function snapShot(){
+  const v=$('v');if(!v.videoWidth)return;
+  const id=me+'-'+(++snapN);
+  send({t:'snap',snap:id});
+  $('fl').style.transition='none';$('fl').style.opacity=.9;requestAnimationFrame(()=>{$('fl').style.transition='opacity .45s';$('fl').style.opacity=0});
+  if(navigator.vibrate)navigator.vibrate(60);
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+  if(!dc||dc.readyState!=='open'){status('Снимок сделан с экрана (канал не готов)',connected);return}
+  const buf=await blob.arrayBuffer(),CH=16000;
+  dc.send(JSON.stringify({t:'img',id,size:buf.byteLength}));
+  for(let o=0;o<buf.byteLength;o+=CH){
+    while(dc.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,20));
+    dc.send(buf.slice(o,o+CH));
+  }
+  dc.send(JSON.stringify({t:'end',id}));
+  status('📸 Снимок отправлен на экран',true);setTimeout(()=>{if(connected)status('✅ Вы на большом экране',true)},2500);
+}
+$('snap').onclick=snapShot;
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';camOn()};
 $('mir').onclick=()=>$('vbox').classList.toggle('mirror');
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){
