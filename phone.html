@@ -77,16 +77,21 @@ ch.on('broadcast',{event:'sig'},async({payload:m})=>{
   else if(m.t==='answer'&&m.to===me&&m.sess===sess&&pc){try{await pc.setRemoteDescription(m.sdp)}catch(e){console.warn(e)}}
   else if(m.t==='ice'&&m.to===me&&m.sess===sess&&pc&&m.cand){try{await pc.addIceCandidate(m.cand)}catch(e){}}
   else if(m.t==='state'){$('meme').textContent=m.shown?('На экране: '+(m.label||'мем')):(m.label?('Мем выбран, ещё не показан'):'')}
+  else if(m.t==='restart'&&m.to===me&&stream){status('Картинка замерла, переподключаюсь…');if(!stream.getVideoTracks().some(t=>t.readyState==='live'))camOn();else negotiate()}
   else if(m.t==='busy'&&m.to===me){status('Экран уже показывает другой телефон');}
 }).subscribe(st=>{if(st==='SUBSCRIBED'){send({t:'hello'});if(!stream)status('Ищу экран…')}
   else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('Нет связи с сервером, пробую ещё раз…')});
 
+// Видео полегче: до ~1.2 Мбит/с, при слабом интернете снижаем качество, а не частоту кадров (картинка не замирает)
+function tuneSender(snd){try{if(!snd||!snd.track||snd.track.kind!=='video')return;snd.track.contentHint='motion';
+  const p=snd.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];p.encodings[0].maxBitrate=1200000;p.encodings[0].maxFramerate=24;
+  p.degradationPreference='maintain-framerate';snd.setParameters(p).catch(()=>{})}catch(e){}}
 async function negotiate(){
   if(!stream)return;
   if(pc){try{pc.close()}catch(e){}}
   sess=Math.random().toString(36).slice(2,10);const my=sess;
   pc=new RTCPeerConnection(ICE);
-  for(const tr of stream.getTracks())pc.addTrack(tr,stream);
+  for(const tr of stream.getTracks()){const snd=pc.addTrack(tr,stream);tuneSender(snd)}
   dc=pc.createDataChannel('snap',{ordered:true});dc.binaryType='arraybuffer';
   pc.onicecandidate=e=>{if(e.candidate&&my===sess)send({t:'ice',sess:my,cand:e.candidate.toJSON()})};
   pc.onconnectionstatechange=()=>{
@@ -105,14 +110,14 @@ async function negotiate(){
 async function camOn(){
   $('err').textContent='';
   try{
-    const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}},audio:false});
     if(stream)stream.getTracks().forEach(t=>t.stop());
-    stream=ns;$('v').srcObject=stream;$('vbox').style.display='block';$('vbox').classList.toggle('mirror',facing==='user');
+    stream=ns;ns.getVideoTracks().forEach(t=>{t.onended=()=>{if(stream===ns)camOn()}});$('v').srcObject=stream;$('vbox').style.display='block';$('vbox').classList.toggle('mirror',facing==='user');
     $('go').classList.add('hidden');$('snap').classList.remove('hidden');$('ctl').classList.remove('hidden');$('lead').textContent='Камера включена. Наведите её на гостя.';
     try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}
     // уже соединены — просто меняем видео без переподключения
     const snd=pc&&pc.getSenders().find(s=>s.track&&s.track.kind==='video');
-    if(snd&&connected){await snd.replaceTrack(stream.getVideoTracks()[0])}else{send({t:'hello'});negotiate()}
+    if(snd&&connected){await snd.replaceTrack(stream.getVideoTracks()[0]);tuneSender(snd)}else{send({t:'hello'});negotiate()}
   }catch(e){
     $('err').textContent=e&&e.name==='NotAllowedError'?'Камера запрещена. Нажмите «аА» или 🔒 в адресной строке → «Камера» → «Разрешить».':'Не удалось включить камеру. Откройте ссылку в Safari или Chrome.';
   }

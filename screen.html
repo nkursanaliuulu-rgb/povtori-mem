@@ -353,6 +353,17 @@ ch.on('broadcast',{event:'sig'},async({payload:m})=>{
   else if(m.t==='ice'&&m.cand){if(pc&&m.sess===sess&&pc.remoteDescription){try{await pc.addIceCandidate(m.cand)}catch(e){}}else (pending[m.sess]=pending[m.sess]||[]).push(m.cand)}
 }).subscribe(s=>{if(s==='SUBSCRIBED')sendSig({t:'screen-ready'});else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('Нет связи с сервером, переподключаюсь…')});
 setInterval(()=>{if(!pc||pc.connectionState!=='connected')sendSig({t:'screen-ready'})},5000);
+// Сторож «замершей картинки»: соединение есть, а кадры не идут 4 с — просим телефон переподключиться
+let wdLast=-1,wdSame=0,wdAsk=0;
+setInterval(async()=>{try{
+  if(!pc||pc.connectionState!=='connected'){wdLast=-1;wdSame=0;return}
+  let f=-1;(await pc.getStats()).forEach(r=>{if(r.type==='inbound-rtp'&&r.kind==='video')f=r.framesDecoded||0});
+  if(f<0)return;
+  if(f===wdLast){wdSame++;if(wdSame===2)status('Картинка с телефона замерла, переподключаю…');
+    if(wdSame>=2&&Date.now()-wdAsk>8000){wdAsk=Date.now();sendSig({t:'restart',to:phone})}}
+  else{if(wdSame>=2)status('✅ Телефон подключён',true);wdSame=0}
+  wdLast=f;
+}catch(e){}},2000);
 
 // ---------- запасная камера ноутбука ----------
 async function listCams(){try{const d=await navigator.mediaDevices.enumerateDevices();const s=$('cams');s.length=1;
