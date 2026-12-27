@@ -349,6 +349,7 @@ ch.on('broadcast',{event:'sig'},async({payload:m})=>{
   if(!m||m.from!=='phone')return;
   if(m.t==='hello'){sendSig({t:'screen-ready'});push()}
   else if(m.t==='offer')onOffer(m).catch(e=>console.warn(e));
+  else if(m.t==='facing'){const on=m.f!=='environment';if($('mir').checked!==on){$('mir').checked=on;$('v').classList.toggle('mirror',on);push()}} // 27.12 Boss: основная камера не зеркалим
   else if(m.t==='snap'&&m.snap)onSnapCmd(String(m.snap).slice(0,40));
   else if(m.t==='ice'&&m.cand){if(pc&&m.sess===sess&&pc.remoteDescription){try{await pc.addIceCandidate(m.cand)}catch(e){}}else (pending[m.sess]=pending[m.sess]||[]).push(m.cand)}
 }).subscribe(s=>{if(s==='SUBSCRIBED')sendSig({t:'screen-ready'});else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('Нет связи с сервером, переподключаюсь…')});

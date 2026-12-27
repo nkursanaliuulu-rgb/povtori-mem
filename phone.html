@@ -73,7 +73,7 @@ function status(t,ok){$('st').textContent=t;$('st').classList.toggle('ok',!!ok)}
 
 ch.on('broadcast',{event:'sig'},async({payload:m})=>{
   if(!m||m.from!=='screen')return;
-  if(m.t==='screen-ready'){screenSeen=true;if(stream)negotiate();else status('Экран найден. Включите камеру')}
+  if(m.t==='screen-ready'){screenSeen=true;if(stream){send({t:'facing',f:facing});negotiate()}else status('Экран найден. Включите камеру')}
   else if(m.t==='answer'&&m.to===me&&m.sess===sess&&pc){try{await pc.setRemoteDescription(m.sdp)}catch(e){console.warn(e)}}
   else if(m.t==='ice'&&m.to===me&&m.sess===sess&&pc&&m.cand){try{await pc.addIceCandidate(m.cand)}catch(e){}}
   else if(m.t==='state'){$('meme').textContent=m.shown?('На экране: '+(m.label||'мем')):(m.label?('Мем выбран, ещё не показан'):'')}
@@ -112,6 +112,7 @@ async function camOn(){
   try{
     const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}},audio:false});
     if(stream)stream.getTracks().forEach(t=>t.stop());
+    send({t:'facing',f:facing}); // пульт сам решит: селфи — зеркало, основная камера — без зеркала
     stream=ns;ns.getVideoTracks().forEach(t=>{t.onended=()=>{if(stream===ns)camOn()}});$('v').srcObject=stream;$('vbox').style.display='block';$('vbox').classList.toggle('mirror',facing==='user');
     $('go').classList.add('hidden');$('snap').classList.remove('hidden');$('ctl').classList.remove('hidden');$('lead').textContent='Камера включена. Наведите её на гостя.';
     try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}
