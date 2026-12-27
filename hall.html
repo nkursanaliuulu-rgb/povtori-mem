@@ -30,6 +30,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0420;color:#fff;fon
 @keyframes pulse{50%{transform:scale(1.08) rotate(-4deg)}}
 #meme{transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
 #memeV{width:100%;height:100%;object-fit:contain;display:none;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+#memP.raw:not(.hid){border:0;box-shadow:none;background:transparent;border-radius:0}#memP.raw:not(.hid) .lbl{display:none}
 #memP.isv #meme{display:none}#memP.isv #memeV{display:block}
 #memP.hid #memeV{transform:scale(.6) rotate(-8deg);opacity:0}
 #memP.hid #meme{transform:scale(.6) rotate(-8deg);opacity:0}
@@ -79,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0420;color:#fff;fon
   <div class="cnt" id="cnt"></div>
   <div class="pane" id="camP"><video id="v" class="mirror" playsinline muted autoplay></video><div class="wait" id="vw">Камера подключается…</div><div class="lbl">ГОСТЬ</div></div>
   <div class="vs">VS</div>
-  <div class="pane hid" id="memP"><img id="meme" alt=""><video id="memeV" loop muted playsinline></video><div class="q"><b>?</b><i id="tq">Какой мем?</i></div><div class="lbl">МЕМ</div></div>
+  <div class="pane hid raw" id="memP"><img id="meme" alt=""><video id="memeV" loop muted playsinline></video><div class="q"><b>?</b><i id="tq">Какой мем?</i></div><div class="lbl">МЕМ</div></div>
   <div id="res"><div class="rt" id="tr">РЕЗУЛЬТАТ</div><img id="resImg" alt="">
     <div id="sc"><div class="lab">сходство</div><div class="num" id="num"><div id="reel"><div id="strip"></div></div><div class="pc">%</div></div><div id="phr"></div></div></div>
   <div id="lb"><h1>🏆 ЛИДЕРЫ ВЕЧЕРА</h1><div id="lbRow"></div></div>
@@ -126,10 +127,11 @@ bc.onmessage=({data:m})=>{
 };
 function flash(){{$('flash').style.transition='none';$('flash').style.opacity=.9;requestAnimationFrame(()=>{$('flash').style.transition='opacity .5s';$('flash').style.opacity=0})}}
 
-// Рамка мема = пропорции самого мема (без полос, без обрезки), по центру правой половины
+// Мем как есть: свой размер (1:1), левый верхний угол правой половины
 const MB={x:980,y:190,w:880,h:830};
 function sizeMem(w,h){const P=$('memP');if(!w||!h){P.style.width=MB.w+'px';P.style.height=MB.h+'px';P.style.top=MB.y+'px';P.style.right='60px';return}
-  const s=Math.min(MB.w/w,MB.h/h),W=Math.round(w*s),H=Math.round(h*s);P.style.width=W+'px';P.style.height=H+'px';P.style.top=(MB.y+(MB.h-H)/2)+'px';P.style.right=(60+(MB.w-W)/2)+'px';}
+  // 27.12 Boss: мем в оригинальном размере — не растягивать, не центрировать, без рамки; уменьшаем только если не влезает
+  const s=Math.min(1,MB.w/w,MB.h/h),W=Math.round(w*s),H=Math.round(h*s);P.style.width=W+'px';P.style.height=H+'px';P.style.top=MB.y+'px';P.style.right=(60+MB.w-W)+'px';}
 $('meme').addEventListener('load',()=>{if(!$('memP').classList.contains('isv')&&!$('memP').classList.contains('hid'))sizeMem($('meme').naturalWidth,$('meme').naturalHeight)});
 $('memeV').addEventListener('loadedmetadata',()=>{if($('memP').classList.contains('isv'))sizeMem($('memeV').videoWidth,$('memeV').videoHeight)});
 new MutationObserver(()=>{const P=$('memP');if(P.classList.contains('hid'))return sizeMem();if(P.classList.contains('isv'))sizeMem($('memeV').videoWidth,$('memeV').videoHeight);else sizeMem($('meme').naturalWidth,$('meme').naturalHeight)}).observe($('memP'),{attributes:true,attributeFilter:['class']});
