@@ -145,10 +145,7 @@ const SB_KEY='sb_publishable_SZ4yZkWnImwGW6wJpXi2Ow_cGaVbdNL';
 const EVENT=(()=>{const e=(new URLSearchParams(location.search).get('e')||'').toLowerCase().trim();return /^[a-z0-9-]{1,40}$/.test(e)?e:'party1'})();
 const $=id=>document.getElementById(id);
 const ICE=memeIce();
-const BUILT=[['harold','Гарольд'],['disaster-girl','Девочка и пожар'],['pikachu','Удивлённый Пикачу'],['roll-safe','Подумай головой'],['success-kid','Успешный малыш'],
- ['bad-luck-brian','Неудачник Брайан'],['laughing-leo','Смеющийся Лео'],['fry','Фрай: не уверен'],['leo-cheers','Лео с бокалом'],['grandma','Бабушка и интернет'],
- ['megamind','Мегамозг'],['look-at-me','Посмотри на меня'],['oprah','Опра: всем по…'],['absolute-cinema','Абсолютное кино'],['monkey-puppet','Неловкая обезьянка']]
- .map(([f,n],i)=>({id:'b'+i,key:f,name:n,src:`img/memes/${String(i+1).padStart(2,'0')}-${f}.jpg`}));
+const BUILT=[]; // встроенные мемы убраны по просьбе Boss 27.12 — только свои, загруженные
 let MEMES=[...BUILT], sel=0, shown=false, result=false, leadOn=false, stream=null, pc=null, phone=null, sess=null, hall=null;
 window.__memeStream=()=>stream;
 const bc=new BroadcastChannel('meme-'+EVENT);
@@ -168,11 +165,14 @@ function drawTabs(){const c={all:MEMES.length,img:0,gif:0,video:0};MEMES.forEach
 function abs(p){return new URL(p,location.href).href}
 function push(){
   const m=cur();
+  if(!m){bc.postMessage({t:'state',shown:false,result,lead:leadOn,src:null,kind:'img',sound:$('snd').checked,i:0,n:0,mirror:$('mir').checked,tx:ED.tx});sendSig({t:'state',shown:false,label:''});return}
   bc.postMessage({t:'state',shown,result,lead:leadOn,src:shown?abs(m.src):null,kind:m.kind||'img',sound:$('snd').checked,i:sel,n:MEMES.length,mirror:$('mir').checked,tx:ED.tx});
   sendSig({t:'state',shown,label:m.name});
 }
 function render(){
-  const m=cur();const isV=m.kind==='video';$('sel').classList.toggle('vid',isV);if(isV){if($('selVid').getAttribute('src')!==m.src){$('selVid').src=m.src;$('selVid').play().catch(()=>{})}}else{$('selVid').removeAttribute('src');$('selImg').src=m.src}$('sel').classList.toggle('live',shown);
+  const m=cur();
+  if(!m){shown=false;$('sel').classList.remove('vid','live');$('selVid').removeAttribute('src');$('selImg').removeAttribute('src');$('badge').textContent='Мемов пока нет — нажмите «➕ Добавить мемы»';$('mcount').textContent='(0)';$('bLead').classList.toggle('on',leadOn);push();return}
+ const isV=m.kind==='video';$('sel').classList.toggle('vid',isV);if(isV){if($('selVid').getAttribute('src')!==m.src){$('selVid').src=m.src;$('selVid').play().catch(()=>{})}}else{$('selVid').removeAttribute('src');$('selImg').src=m.src}$('sel').classList.toggle('live',shown);
   $('badge').textContent=shown?'👁 В ЗАЛЕ: '+m.name:'Зал не видит · '+m.name;
   [...$('memes').children].forEach(el=>{const i=+el.dataset.i;el.classList.toggle('on',i===sel);el.classList.toggle('shown',i===sel&&shown)});
   $('mcount').textContent='('+MEMES.length+')';$('bLead').classList.toggle('on',leadOn);push();
@@ -186,8 +186,8 @@ function drawGrid(){
       mv.children[0].onclick=e=>{e.stopPropagation();move(i,-1)};mv.children[1].onclick=e=>{e.stopPropagation();move(i,1)}}
     g.appendChild(d)});
 }
-function pick(i){sel=(i+MEMES.length)%MEMES.length;shown=false;result=false;leadOn=false;render()}
-function show(){shown=true;result=false;leadOn=false;render()}
+function pick(i){if(!MEMES.length){sel=0;return render()}sel=(i+MEMES.length)%MEMES.length;shown=false;result=false;leadOn=false;render()}
+function show(){if(!cur())return;shown=true;result=false;leadOn=false;render()}
 function hide(){shown=false;result=false;leadOn=false;render()}
 function next(){step(1)}
 $('bShow').onclick=show;$('bHide').onclick=hide;$('bNext').onclick=next;
@@ -249,6 +249,7 @@ async function compose(frame,sc,mi,m){ // frame: ImageBitmap/Image/Video; sc: о
   return new Promise(r=>c.toBlob(r,'image/jpeg',.92));
 }
 async function finishSnap(frame,src){
+  if(!cur()){alert('Сначала добавьте мем: «➕ Добавить мемы»');return}
   const m=cur(),my=++scoreSeq,sp=showPct();let mi;
   try{mi=await memeEl(m)}catch(e){mi=$('selImg')}
   const hallBlob=await compose(frame,null,mi,m);lastBlob=hallBlob;lastScore=null;nSnap++;shown=true;result=true;leadOn=false;render();
