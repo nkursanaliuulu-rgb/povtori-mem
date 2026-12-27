@@ -69,6 +69,7 @@ kbd{background:#2a0f4f;border:1px solid #4a2a85;border-radius:5px;padding:1px 5p
 select{background:#2a0f4f;color:#fff;border:2px solid #4a2a85;border-radius:9px;padding:6px;font:600 13px 'Rubik';width:100%}
 label{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer}
 .hidden{display:none!important}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ftabs .btn{padding:7px 14px;font-size:15px}.ftabs .btn.on{background:#ffe14d;color:#1a0430;border-color:#ffe14d}
 </style>
 </head>
 <body>
@@ -126,6 +127,7 @@ label{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer}
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">Мемы <span id="mcount"></span></h2>
         <div class="row"><button class="btn" id="bMus" style="padding:6px 10px" title="Фоновая музыка в зале">🎵 Музыка ▶</button><input type="range" id="mVol" min="0" max="100" value="60" style="width:70px" title="Громкость музыки"><button class="btn" id="bEdit" style="padding:6px 10px">✏️ Редактировать</button><label style="font-size:13px"><input type="checkbox" id="snd"> 🔊 звук видео</label><label class="btn" style="padding:6px 10px">➕ Добавить мемы<input type="file" id="addF" accept="image/*,video/mp4,video/webm,video/quicktime,.mov,.gif" multiple hidden></label></div></div>
       <p class="tip" style="margin:4px 0 0">Картинки, GIF и видео (mp4/webm/mov до 100 МБ). Можно перетащить файлы в окно.</p>
+      <div class="ftabs" id="ftabs"></div>
       <div class="memes" id="memes" style="margin-top:8px"></div>
     </div>
   </div>
@@ -156,6 +158,12 @@ async function idb(store,mode,fn){const db=await dbp;return new Promise((res,rej
 
 // ---------- мемы ----------
 const cur=()=>MEMES[sel];
+let FLT=localStorage.getItem('pm-flt')||'all';
+const vis=i=>FLT==='all'||(MEMES[i]&&(MEMES[i].kind||'img'))===FLT;
+function step(d){const n=MEMES.length;for(let k=1;k<=n;k++){const j=((sel+d*k)%n+n)%n;if(vis(j))return pick(j)}}
+function drawTabs(){const c={all:MEMES.length,img:0,gif:0,video:0};MEMES.forEach(m=>c[m.kind||'img']++);if(FLT!=='all'&&!c[FLT])FLT='all';
+  const T=[['all','Все'],['img','🖼 Фото-мемы'],['gif','🎞 Гифки'],['video','🎬 Видео']];const f=$('ftabs');f.innerHTML='';
+  T.forEach(([k,n])=>{if(k!=='all'&&!c[k])return;const b=document.createElement('button');b.className='btn'+(FLT===k?' on':'');b.textContent=n+' ('+c[k]+')';b.onclick=()=>{FLT=k;localStorage.setItem('pm-flt',k);drawGrid();if(!vis(sel)){const j=MEMES.findIndex((_,i)=>vis(i));if(j>=0)return pick(j)}render()};f.appendChild(b)})}
 function abs(p){return new URL(p,location.href).href}
 function push(){
   const m=cur();
@@ -165,12 +173,12 @@ function push(){
 function render(){
   const m=cur();const isV=m.kind==='video';$('sel').classList.toggle('vid',isV);if(isV){if($('selVid').getAttribute('src')!==m.src){$('selVid').src=m.src;$('selVid').play().catch(()=>{})}}else{$('selVid').removeAttribute('src');$('selImg').src=m.src}$('sel').classList.toggle('live',shown);
   $('badge').textContent=shown?'👁 В ЗАЛЕ: '+m.name:'Зал не видит · '+m.name;
-  [...$('memes').children].forEach((el,i)=>{el.classList.toggle('on',i===sel);el.classList.toggle('shown',i===sel&&shown)});
+  [...$('memes').children].forEach(el=>{const i=+el.dataset.i;el.classList.toggle('on',i===sel);el.classList.toggle('shown',i===sel&&shown)});
   $('mcount').textContent='('+MEMES.length+')';$('bLead').classList.toggle('on',leadOn);push();
 }
 function drawGrid(){
-  const g=$('memes');g.innerHTML='';
-  MEMES.forEach((m,i)=>{const d=document.createElement('div');d.className='mm';d.innerHTML=(m.kind==='video'?`<video src="${m.src}#t=0.5" muted preload="metadata"></video>`:`<img src="${m.src}" alt="">`)+`<span class="n">${i+1}</span>`+(m.kind==='video'||m.kind==='gif'?'<span class="pl">▶</span>':'');d.title=m.name;
+  const g=$('memes');g.innerHTML='';drawTabs();
+  MEMES.forEach((m,i)=>{if(!vis(i))return;const d=document.createElement('div');d.className='mm';d.dataset.i=i;d.innerHTML=(m.kind==='video'?`<video src="${m.src}#t=0.5" muted preload="metadata"></video>`:`<img src="${m.src}" alt="">`)+`<span class="n">${i+1}</span>`+(m.kind==='video'||m.kind==='gif'?'<span class="pl">▶</span>':'');d.title=m.name;
     d.onclick=()=>pick(i);
     if(m.custom){const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Удалить';x.onclick=async e=>{e.stopPropagation();await idb('memes','readwrite',s=>s.delete(m.id));URL.revokeObjectURL(m.src);MEMES.splice(i,1);if(sel>=MEMES.length)sel=0;drawGrid();render()};d.appendChild(x);
       const mv=document.createElement('div');mv.className='mv';mv.innerHTML='<button title="Левее">‹</button><button title="Правее">›</button>';
@@ -180,12 +188,12 @@ function drawGrid(){
 function pick(i){sel=(i+MEMES.length)%MEMES.length;shown=false;result=false;leadOn=false;render()}
 function show(){shown=true;result=false;leadOn=false;render()}
 function hide(){shown=false;result=false;leadOn=false;render()}
-function next(){pick(sel+1)}
+function next(){step(1)}
 $('bShow').onclick=show;$('bHide').onclick=hide;$('bNext').onclick=next;
 $('mir').onchange=()=>{$('v').classList.toggle('mirror',$('mir').checked);push()};
 bc.onmessage=({data:m})=>{if(m&&m.t==='hall-ready'){push();sendMedia&&sendMedia();if(result&&lastBlob)bc.postMessage({t:'result',blob:lastBlob,score:showPct()?lastScore:null,instant:true});sendLeaders()}};
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key;
-  if(k==='ArrowRight')pick(sel+1);else if(k==='ArrowLeft')pick(sel-1);else if(k==='Enter')show();
+  if(k==='ArrowRight')step(1);else if(k==='ArrowLeft')step(-1);else if(k==='Enter')show();
   else if(k==='h'||k==='H'||k==='р'||k==='Р'||k==='Escape')hide();else if(k==='n'||k==='N'||k==='т'||k==='Т')next();
   else if(e.code==='Space')snapFromVideo();else return;e.preventDefault()});
 function kindOf(f){if(f.type==='image/gif'||/\.gif$/i.test(f.name))return 'gif';if(f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v)$/i.test(f.name))return 'video';if(f.type.startsWith('image/'))return 'img';return null}
