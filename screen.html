@@ -301,7 +301,7 @@ $('bHall').onclick=async()=>{
   let feat='popup,width=1280,height=720,left=80,top=80',moved=false;
   try{if('getScreenDetails' in window){const d=await getScreenDetails();const o=d.screens.find(s=>s!==d.currentScreen);
     if(o){feat=`popup,left=${o.availLeft},top=${o.availTop},width=${o.availWidth},height=${o.availHeight}`;moved=true}}}catch(e){}
-  hall=window.open('hall.html?e='+EVENT,'meme-hall-'+EVENT,feat);
+  hall=window.open('hall.html?e='+EVENT+'&v='+Date.now(),'meme-hall-'+EVENT,feat);
   $('hallTip').textContent=moved?'Экран зала открыт на втором мониторе. Нажмите в нём один раз — развернётся на весь экран.':
     'Окно открыто. Перетащите его на проектор (Windows: Win+Shift+→, Mac: мышкой) и нажмите в нём — на весь экран (или F11).';
   setTimeout(push,800);
